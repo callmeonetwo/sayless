@@ -97,6 +97,16 @@ label.file .upload-label{font-size:16px}
 #langsearch.open{display:block}
 .actions{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:8px}
 .actions button{min-height:46px;border:1px solid #000;background:#fff;color:#000;cursor:pointer}
+
+.ic{width:28px;height:28px;flex:none;display:block}
+.ic-sm{width:24px;height:24px}
+#mic,#googletranslate,#aicheck{display:flex;align-items:center;justify-content:center;gap:12px}
+.pfoot .footrow button{display:inline-flex;align-items:center;gap:8px;padding:0 16px}
+label.file svg.ic{width:30px;height:30px}
+#swap{display:flex;align-items:center;justify-content:center}
+#searchtoggle{display:flex;align-items:center;justify-content:center}
+#searchtoggle svg{width:24px;height:24px}
+@media(max-width:760px){.ic{width:26px;height:26px}.ic-sm{width:22px;height:22px}label.file svg.ic{width:28px;height:28px}#mic,#googletranslate,#aicheck{gap:9px}}
 @media(max-width:760px){.panels{grid-template-columns:1fr}.panel{width:100%}#swap{justify-self:center;width:52px;height:44px;border:1px solid #000;border-top:0;border-bottom:0}#swap span{transform:rotate(90deg)}#out,#corrected{min-height:180px}.actions{grid-template-columns:1fr 1fr 1fr}.chips{grid-template-columns:1fr 1fr 1fr 1fr}}
 </style>
 <!--sayless-seo--><link rel="canonical" href="https://sayless.run/"><meta name="robots" content="index,follow"><meta property="og:type" content="website"><meta property="og:site_name" content="SayLess"><meta property="og:title" content="SayLess — Say less. Get text."><meta property="og:description" content="Free speech to text in your browser. Record or upload audio, get text and SRT/VTT subtitles. Audio stays on your device. Translate and AI check with your own free API key."><meta property="og:url" content="https://sayless.run/"><meta property="og:image" content="https://sayless.run/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="SayLess — Say less. Get text."><meta name="twitter:description" content="Free speech to text in your browser. Record or upload audio, get text and SRT/VTT subtitles. Audio stays on your device. Translate and AI check with your own free API key."><meta name="twitter:image" content="https://sayless.run/og.png"><link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script><script defer src="/_vercel/insights/script.js"></script><!--/sayless-seo--></head>
@@ -116,12 +126,12 @@ label.file .upload-label{font-size:16px}
       </div>
       <div id="out" contenteditable="true" spellcheck="false" aria-label="Transcript text"><span class="empty">Record, type, or drop an audio / video file here.</span></div>
       <div class="pfoot">
-        <button id="mic" disabled>Record</button>
-        <label class="file off" id="filebtn" title="Upload an audio or video file" aria-label="Upload an audio or video file"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M16 2v13"/><path d="m9 9 7-7 7 7"/><path d="M4 19v9h24v-9"/><path d="m13 21 6 3-6 3z" fill="currentColor" stroke="none"/></svg><span class="upload-label">Upload audio / video</span><input type="file" id="file" accept="audio/*,video/*" disabled></label>
-        <div class="footrow"><button id="copy">Copy</button><button id="clear" disabled>Clear</button><span class="count" id="count-left">0</span></div>
+        <button id="mic" disabled><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><rect x="9" y="2" width="6" height="12" fill="currentColor" stroke="none"/><path d="M5 10v2a7 7 0 0 0 14 0v-2"/><path d="M12 19v3"/><path d="M7 22h10"/></svg><span>Record</span></button>
+        <label class="file off" id="filebtn" title="Upload an audio or video file" aria-label="Upload an audio or video file"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M12 9V2"/><path d="m7 6 5-5 5 5"/><rect x="3" y="11" width="18" height="11"/><path d="m10 14 6 2.5-6 2.5z" fill="currentColor" stroke="none"/></svg><span class="upload-label">Upload audio / video</span><input type="file" id="file" accept="audio/*,video/*" disabled></label>
+        <div class="footrow"><button id="copy"><svg class="ic ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><rect x="8" y="8" width="13" height="13"/><path d="M16 8V3H3v13h5"/></svg><span>Copy</span></button><button id="clear" disabled><svg class="ic ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M3 6h18"/><path d="M9 6V3h6v3"/><path d="M5 6l1 15h12l1-15"/><path d="M10 10v7M14 10v7"/></svg><span>Clear</span></button><span class="count" id="count-left">0</span></div>
       </div>
     </section>
-    <button id="swap" title="Swap languages" aria-label="Swap languages"><span>⇄</span></button>
+    <button id="swap" title="Swap languages" aria-label="Swap languages"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M3 7h14"/><path d="m13 3 4 4-4 4"/><path d="M21 17H7"/><path d="m11 13-4 4 4 4"/></svg></span></button>
     <section class="panel" aria-label="Translation">
       <div class="phead"><select id="targetlang" aria-label="Target language"></select></div>
       <div class="chips">
@@ -132,9 +142,9 @@ label.file .upload-label{font-size:16px}
       </div>
       <div id="corrected"><span class="empty">Translation appears here.</span></div>
       <div class="pfoot">
-        <button id="googletranslate">Translate</button>
-        <button id="aicheck">AI check</button>
-        <div class="footrow"><button id="copy-right">Copy</button><span class="count" id="count-right">0</span></div>
+        <button id="googletranslate"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M3 7h14"/><path d="m13 3 4 4-4 4"/><path d="M21 17H7"/><path d="m11 13-4 4 4 4"/></svg><span>Translate</span></button>
+        <button id="aicheck"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M7 2l1.6 4.4L13 8l-4.4 1.6L7 14l-1.6-4.4L1 8l4.4-1.6z" fill="currentColor" stroke="none"/><path d="m9 17 4 4L22 12" stroke-width="2.6"/></svg><span>AI check</span></button>
+        <div class="footrow"><button id="copy-right"><svg class="ic ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><rect x="8" y="8" width="13" height="13"/><path d="M16 8V3H3v13h5"/></svg><span>Copy</span></button><span class="count" id="count-right">0</span></div>
       </div>
     </section>
   </div>
@@ -783,9 +793,9 @@ function recClock() { const s = Math.max(0, Math.floor((Date.now() - recStarted)
 function micRecording() {
   const m = $("mic"); m.classList.add("on");
   if (!recTimer) { recStarted = Date.now(); recTimer = setInterval(() => { const el = m.querySelector(".rec-time"); if (el) el.textContent = recClock(); }, 250); }
-  m.innerHTML = '<span class="rec-dot"></span>Stop<span class="rec-time">' + recClock() + "</span>";
+  m.innerHTML = '<span class="rec-dot"></span><span>Stop</span><span class="rec-time">' + recClock() + "</span>";
 }
-function micIdle() { starting = false; clearInterval(recTimer); recTimer = null; $("mic").textContent = "Record"; $("mic").classList.remove("on"); }
+function micIdle() { starting = false; clearInterval(recTimer); recTimer = null; $("mic").innerHTML = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><rect x="9" y="2" width="6" height="12" fill="currentColor" stroke="none"/><path d="M5 10v2a7 7 0 0 0 14 0v-2"/><path d="M12 19v3"/><path d="M7 22h10"/></svg><span>Record</span>'; $("mic").classList.remove("on"); }
 
 // All languages: grouped by model pack, searchable; pack downloads on first use (~30-38 MB)
 function buildLangAll(){
