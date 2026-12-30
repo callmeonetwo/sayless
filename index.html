@@ -819,9 +819,24 @@ document.querySelectorAll(".chip").forEach(c => c.onclick = () => {
   document.querySelectorAll(".chip").forEach(x => x.classList.toggle("active", x === c));
   c.dataset.lang==="auto"?pickAuto():pickLang(+c.dataset.model, c.dataset.lang);
 });
+let pendingMic = null;  // mic opened, model still downloading: cancel must close it
+function micErr(err) {
+  const n = err?.name || "";
+  if (n === "NotAllowedError" || n === "SecurityError")
+    return "Microphone is blocked for this site. Click the lock/tune icon in the address bar, allow Microphone for sayless.run, then press Record again. If you opened SayLess inside another app's preview, open sayless.run directly in Chrome instead.";
+  if (n === "NotFoundError" || n === "OverconstrainedError")
+    return "No microphone found. Connect a microphone or headset, check it is selected in your system sound settings, then press Record again.";
+  if (n === "NotReadableError" || n === "AbortError")
+    return "The microphone is busy or not responding (another app may be using it). Close other apps using the mic, then press Record again.";
+  return "Microphone: " + (err?.message || err);
+}
 $("mic").onclick = async () => {
   if (recording) { stopMic(); return; }
-  if (starting) { startSeq++; micIdle(); busy(false); status("Stopped."); return; }
+  if (starting) { startSeq++; if (pendingMic) { closeMic(pendingMic); pendingMic = null; } micIdle(); busy(false); status("Stopped."); return; }
+  if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+    status("Microphone needs a secure page. Open https://sayless.run directly in Chrome and press Record there.");
+    return;
+  }
   const seq = ++startSeq;
   starting = true;
   micRecording();
@@ -829,43 +844,55 @@ $("mic").onclick = async () => {
   const startLang = auto() ? lastLang() : null;
   const mi = auto() ? MODEL_OF[startLang] : +$("model").value;
   busy(true); $("mic").disabled = false;
-  try {
-    if (!loaded[MODELS[mi].file]) status("Downloading the model…");
-    await getModel(mi);
-    if (seq !== startSeq) return;
-    recAudio = [];
-    newPara();  // a new recording, a new paragraph
-    const rec = { lang: startLang, file: MODELS[mi].file, step: 0, busy: false, done: false, para: paras[paras.length - 1] };
-    let peak = 0, heard = 0, raw = true;
-    const onChunk = x => {
-      for (const v of x) peak = Math.max(peak, Math.abs(v));
-      heard += x.length;
-      // 2 s of (near) zeros from the raw microphone: some setups only deliver sound with the browser's own processing
-      // (gain control etc.); reopen it that way and keep recording. Still zeros: say which input it is.
-      if (heard >= 2 * 16000 && peak < 0.001 && recording?.rec === rec) {
-        if (raw) {
-          raw = false; heard = 0;
-          closeMic(recording);
-          openMic(false, onChunk).then(m => { if (recording?.rec === rec) Object.assign(recording, m); else closeMic(m); })
-            .catch(err => status("Microphone: " + esc(err.message)));
-        } else if (heard < 2 * 16000 + x.length) {
-          const t = recording.stream.getAudioTracks()[0], st = t?.getSettings?.() || {};
-          status(`No sound from the microphone "${esc(t?.label || "default")}" (${st.sampleRate || recording.ctx.sampleRate} Hz, peak ${peak ? (20 * Math.log10(peak)).toFixed(0) + " dBFS" : "exactly 0"}): it may be muted, or not the input you speak into.`);
-        }
+  // Open the microphone FIRST, straight from the click: the browser permission prompt appears at once
+  // and speech is buffered while the model downloads (30-38 MB on first use), then replayed into the
+  // session. Downloading first meant no prompt and no recording for a long while after pressing Record.
+  recAudio = [];
+  newPara();  // a new recording, a new paragraph
+  const rec = { lang: startLang, file: MODELS[mi].file, step: 0, busy: false, done: false, para: paras[paras.length - 1] };
+  let peak = 0, heard = 0, raw = true, sessionStarted = false, failed = false;
+  const onChunk = x => {
+    for (const v of x) peak = Math.max(peak, Math.abs(v));
+    heard += x.length;
+    // 2 s of (near) zeros from the raw microphone: some setups only deliver sound with the browser's own processing
+    // (gain control etc.); reopen it that way and keep recording. Still zeros: say which input it is.
+    if (heard >= 2 * 16000 && peak < 0.001 && recording?.rec === rec) {
+      if (raw) {
+        raw = false; heard = 0;
+        closeMic(recording);
+        openMic(false, onChunk).then(m => { if (recording?.rec === rec) Object.assign(recording, m); else closeMic(m); })
+          .catch(err => status(micErr(err)));
+      } else if (heard < 2 * 16000 + x.length) {
+        const t = recording.stream.getAudioTracks()[0], st = t?.getSettings?.() || {};
+        status(`No sound from the microphone "${esc(t?.label || "default")}" (${st.sampleRate || recording.ctx.sampleRate} Hz, peak ${peak ? (20 * Math.log10(peak)).toFixed(0) + " dBFS" : "exactly 0"}): it may be muted, or not the input you speak into.`);
       }
-      {let s=0;for(const v of x)s+=v*v;const rms=Math.sqrt(s/x.length);const vd=$("vad");vd.hidden=false;$("vadfill").style.width=Math.min(100,rms*400)+"%";if(rms>0.02)$("vadnote").dataset.speech=Date.now();}
-      recAudio.push(x.slice()); worker.postMessage({ type: "audio", x }, [x.buffer]);
-      if (auto()) autoStep(rec);
-    };
-    const micStream = await openMic(true, onChunk);
-    if (seq !== startSeq) { closeMic(micStream); return; }
+    }
+    {let s=0;for(const v of x)s+=v*v;const rms=Math.sqrt(s/x.length);const vd=$("vad");vd.hidden=false;$("vadfill").style.width=Math.min(100,rms*400)+"%";if(rms>0.02)$("vadnote").dataset.speech=Date.now();}
+    recAudio.push(x.slice());
+    if (sessionStarted) { worker.postMessage({ type: "audio", x }, [x.buffer]); if (auto()) autoStep(rec); }
+  };
+  try {
+    status(loaded[MODELS[mi].file] ? "Allow microphone access if the browser asks…" : "Allow microphone access if the browser asks. Recording starts now; the speech model downloads in parallel, keep speaking.");
+    const micP = openMic(true, onChunk);
+    const modelP = getModel(mi);
+    micP.then(m => { pendingMic = m; if (seq !== startSeq || failed) { closeMic(m); if (pendingMic === m) pendingMic = null; } }, () => {});
+    const [micStream] = await Promise.all([micP, modelP]);
+    if (seq !== startSeq) return;  // cancelled meanwhile; pendingMic already closed above
+    pendingMic = null;
     const { stream, ctx } = micStream;
     worker.postMessage({ type: "start", file: MODELS[mi].file, lang: code(MODELS[mi].file, startLang || theLang()) });
     recording = { stream, ctx, rec };
+    sessionStarted = true;
+    for (const c of recAudio) { const x = c.slice(); worker.postMessage({ type: "audio", x }, [x.buffer]); }
     starting = false;
     $("mic").disabled = false; micRecording();
     status("Listening… tap Stop when done.");
-  } catch (err) { if (seq === startSeq) { micIdle(); busy(false); status("Microphone: " + esc(err.message)); } }
+    if (auto()) autoStep(rec);
+  } catch (err) {
+    failed = true;
+    if (pendingMic) { closeMic(pendingMic); pendingMic = null; }
+    if (seq === startSeq) { micIdle(); busy(false); status(micErr(err)); }
+  }
 };
 // one detection at a time, at 1, 2 and 5 s of speech (pauses do not count); a sure answer that is not the current language switches
 // (the model downloads if needed; the recording so far is replayed into it)
