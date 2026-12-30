@@ -97,6 +97,12 @@ label.file .upload-label{font-size:16px}
 #langsearch.open{display:block}
 .actions{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:8px}
 .actions button{min-height:46px;border:1px solid #000;background:#fff;color:#000;cursor:pointer}
+.exports{margin-top:20px}.exports h2{font-size:15px;margin:0 0 8px}.exports h3{font-size:13px;font-weight:700;color:#555;margin:14px 0 6px;text-transform:uppercase;letter-spacing:.06em}
+.fmtrow{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.fmtrow button{min-height:52px;display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 4px;border:1px solid #000;background:#fff;color:#000;font-size:15px;font-weight:600;cursor:pointer}
+.fmtrow button:active{background:#000;color:#fff}.fmtrow button:disabled{color:#999;cursor:default}
+.fmtrow .ic{width:22px;height:22px}
+@media(max-width:760px){.fmtrow{grid-template-columns:repeat(3,1fr)}}
 
 .ic{width:28px;height:28px;flex:none;display:block}
 .ic-sm{width:24px;height:24px}
@@ -153,10 +159,22 @@ label.file svg.ic{width:30px;height:30px}
   <div id="dl" hidden></div>
   <div id="status">Loading…</div>
   <video id="player" controls></video>
+  <section class="exports" aria-label="Download formats">
+    <h2>Download</h2>
+    <h3>Text and documents</h3>
+    <div class="fmtrow">
+      <button data-fmt="txt" title="Plain text — everywhere"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M12 3v12"/><path d="m6 10 6 6 6-6"/><path d="M4 21h16"/></svg><span>TXT</span></button><button data-fmt="docx" title="Word document — office, lawyers, doctors"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M12 3v12"/><path d="m6 10 6 6 6-6"/><path d="M4 21h16"/></svg><span>DOCX</span></button><button data-fmt="pdf" title="PDF via print dialog — documents, reports"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M12 3v12"/><path d="m6 10 6 6 6-6"/><path d="M4 21h16"/></svg><span>PDF</span></button><button data-fmt="md" title="Markdown — notes, Obsidian, Notion, developers"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M12 3v12"/><path d="m6 10 6 6 6-6"/><path d="M4 21h16"/></svg><span>MD</span></button>
+    </div>
+    <h3>Subtitles</h3>
+    <div class="fmtrow">
+      <button data-fmt="srt" title="Subtitles — YouTube, Premiere, players"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M12 3v12"/><path d="m6 10 6 6 6-6"/><path d="M4 21h16"/></svg><span>SRT</span></button><button data-fmt="vtt" title="Web subtitles — websites, HTML5 video"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M12 3v12"/><path d="m6 10 6 6 6-6"/><path d="M4 21h16"/></svg><span>VTT</span></button><button data-fmt="ass" title="Styled subtitles — anime, Aegisub"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M12 3v12"/><path d="m6 10 6 6 6-6"/><path d="M4 21h16"/></svg><span>ASS</span></button><button data-fmt="sbv" title="YouTube subtitles"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M12 3v12"/><path d="m6 10 6 6 6-6"/><path d="M4 21h16"/></svg><span>SBV</span></button><button data-fmt="ttml" title="Broadcast subtitles — TV, Netflix, streaming"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M12 3v12"/><path d="m6 10 6 6 6-6"/><path d="M4 21h16"/></svg><span>TTML</span></button><button data-fmt="bilingual" title="Original + translation in one SRT — language learning, translators"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M12 3v12"/><path d="m6 10 6 6 6-6"/><path d="M4 21h16"/></svg><span>Bilingual SRT</span></button>
+    </div>
+    <h3>Data and timestamps</h3>
+    <div class="fmtrow">
+      <button data-fmt="json" title="Structured data — developers, apps"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M12 3v12"/><path d="m6 10 6 6 6-6"/><path d="M4 21h16"/></svg><span>JSON</span></button><button data-fmt="csv" title="Spreadsheet — Excel, Google Sheets, analysis"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M12 3v12"/><path d="m6 10 6 6 6-6"/><path d="M4 21h16"/></svg><span>CSV</span></button><button data-fmt="timestamps" title="Text with timecodes — interviews, lectures, journalists"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M12 3v12"/><path d="m6 10 6 6 6-6"/><path d="M4 21h16"/></svg><span>Timestamps TXT</span></button>
+    </div>
+  </section>
   <div class="actions">
-    <button id="download">Download TXT</button>
-    <button id="srt">Download SRT</button>
-    <button id="vtt">Download VTT</button>
     <button id="replace" disabled>Use result</button>
     <button id="translated-srt" disabled>Translated SRT</button>
     <button id="translated-txt" disabled>Translated TXT</button>
@@ -1148,9 +1166,104 @@ const transcriptText = () => (correctedPlain || (cueOverride ? buildCues().map((
   : paras.map(p => spans(p)).join("\n\n"))).trim();
 const noText = () => { if (transcriptText()) return false; status("Nothing yet — record or upload audio first."); return true; };
 $("copy").onclick = async () => { if (noText()) return; try { await navigator.clipboard.writeText(transcriptText()); status("Transcript copied."); } catch { status("Copy was blocked by the browser. Select the text and copy it manually."); } };
-$("download").onclick = () => { if (noText()) return; saveFile("transcript.txt", transcriptText(), "text/plain;charset=utf-8"); status("TXT saved."); };
-$("srt").onclick = () => { const c = buildCues(); if (!c.length) return status("Nothing to export yet — record or upload audio first."); saveFile("transcript.srt", makeSrt(), "text/plain;charset=utf-8"); status(`SRT saved: ${c.length} cues.`); };
-$("vtt").onclick = () => { const c = buildCues(); if (!c.length) return status("Nothing to export yet — record or upload audio first."); saveFile("transcript.vtt", makeVtt(), "text/vtt;charset=utf-8"); status(`VTT saved: ${c.length} cues.`); };
+// ---- export formats (all generated in the browser) ----
+const escXml = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const csvCell = s => '"' + String(s).replace(/"/g, '""') + '"';
+// cues with current text; typed text without timing gets one cue per sentence, 4s each
+function exportCues() {
+  const c = buildCues();
+  if (c.length) return c.map((x, i) => ({ start: x.start, end: x.end, text: cueText(x, i) }));
+  const t = transcriptText(); if (!t) return [];
+  const parts = t.match(/[^.!?…\n]+[.!?…]*/g)?.map(s => s.trim()).filter(Boolean) || [t];
+  return parts.map((text, i) => ({ start: i * 4, end: i * 4 + 3.5, text }));
+}
+const assTs = t => { t = Math.max(0, t); const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60;
+  return `${h}:${String(m).padStart(2, "0")}:${s.toFixed(2).padStart(5, "0")}`; };
+const makeAss = cues => `[Script Info]\nTitle: SayLess transcript\nScriptType: v4.00+\nPlayResX: 1920\nPlayResY: 1080\n\n[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\nStyle: Default,Arial,54,&H00FFFFFF,&H000000FF,&H00000000,&H64000000,0,0,0,0,100,100,0,0,1,3,0,2,60,60,60,1\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n` +
+  cues.map(c => `Dialogue: 0,${assTs(c.start)},${assTs(c.end)},Default,,0,0,0,,${wrap42(c.text).replace(/\n/g, "\\N").replace(/[{}]/g, "")}`).join("\n") + "\n";
+const makeSbv = cues => cues.map(c => `${ts(c.start, ".")},${ts(c.end, ".")}\n${wrap42(c.text)}`).join("\n\n") + "\n";
+const makeTtml = cues => `<?xml version="1.0" encoding="UTF-8"?>\n<tt xmlns="http://www.w3.org/ns/ttml" xml:lang="und"><body><div>\n` +
+  cues.map(c => `<p begin="${ts(c.start, ".")}" end="${ts(c.end, ".")}">${escXml(c.text)}</p>`).join("\n") + "\n</div></body></tt>\n";
+const makeBilingual = (cues, tr) => cues.map((c, i) => `${i + 1}\n${ts(c.start, ",")} --> ${ts(c.end, ",")}\n${wrap42(c.text)}\n${wrap42(tr[i] || "")}`).join("\n\n") + "\n";
+const makeTimestamps = cues => cues.map(c => `[${ts(c.start, ".").slice(0, 8)}] ${c.text}`).join("\n") + "\n";
+const makeCsv = (cues, tr) => "index,start,end,start_time,end_time,text,translation\n" +
+  cues.map((c, i) => [i + 1, c.start.toFixed(3), c.end.toFixed(3), ts(c.start, "."), ts(c.end, "."), csvCell(c.text), csvCell(tr?.[i] || "")].join(",")).join("\n") + "\n";
+const makeJson = (cues, tr) => JSON.stringify({ title: "SayLess transcript", exportedAt: new Date().toISOString(),
+  transcript: transcriptText(), translation: pendingPlain || null,
+  cues: cues.map((c, i) => ({ index: i + 1, start: +c.start.toFixed(3), end: +c.end.toFixed(3), text: c.text, translation: tr?.[i] || null })) }, null, 2);
+const makeMd = cues => `# Transcript\n\n${transcriptText()}\n` +
+  (pendingPlain ? `\n## Translation\n\n${pendingPlain}\n` : "") +
+  `\n## Timestamps\n\n` + cues.map(c => `- \`${ts(c.start, ".").slice(0, 8)}\` ${c.text}`).join("\n") + "\n";
+// minimal DOCX: stored (uncompressed) OOXML zip, built by hand — no library
+const CRC_TABLE = (() => { const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(bytes) { let c = 0xFFFFFFFF; for (const b of bytes) c = CRC_TABLE[(c ^ b) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function zipStore(entries) {
+  const enc = new TextEncoder(), chunks = [], central = []; let offset = 0;
+  const u16 = n => [n & 255, n >> 8 & 255], u32 = n => [n & 255, n >> 8 & 255, n >> 16 & 255, n >> 24 & 255];
+  for (const [name, text] of entries) {
+    const nameB = enc.encode(name), data = enc.encode(text), crc = crc32(data);
+    const local = new Uint8Array([0x50,0x4B,3,4, ...u16(20), ...u16(0x800), ...u16(0), ...u16(0), ...u16(0x21),
+      ...u32(crc), ...u32(data.length), ...u32(data.length), ...u16(nameB.length), ...u16(0), ...nameB]);
+    chunks.push(local, data);
+    central.push(new Uint8Array([0x50,0x4B,1,2, ...u16(20), ...u16(20), ...u16(0x800), ...u16(0), ...u16(0), ...u16(0x21),
+      ...u32(crc), ...u32(data.length), ...u32(data.length), ...u16(nameB.length), ...u16(0), ...u16(0), ...u16(0), ...u16(0),
+      ...u32(0), ...u32(offset), ...nameB]));
+    offset += local.length + data.length;
+  }
+  const cenSize = central.reduce((a, c) => a + c.length, 0);
+  const end = new Uint8Array([0x50,0x4B,5,6, ...u16(0), ...u16(0), ...u16(entries.length), ...u16(entries.length),
+    ...u32(cenSize), ...u32(offset), ...u16(0)]);
+  const out = new Uint8Array(offset + cenSize + end.length); let p = 0;
+  for (const c of [...chunks, ...central, end]) { out.set(c, p); p += c.length; }
+  return out;
+}
+function makeDocx() {
+  const para = (text, bold, size) => `<w:p><w:r>${bold || size ? `<w:rPr>${bold ? "<w:b/>" : ""}${size ? `<w:sz w:val="${size}"/>` : ""}</w:rPr>` : ""}<w:t xml:space="preserve">${escXml(text)}</w:t></w:r></w:p>`;
+  const body = [para("Transcript", true, 36),
+    ...transcriptText().split(/\n{2,}/).map(p => para(p)),
+    ...(pendingPlain ? [para("Translation", true, 32), ...pendingPlain.split(/\n{2,}/).map(p => para(p))] : [])].join("");
+  const doc = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body}</w:body></w:document>`;
+  return zipStore([
+    ["[Content_Types].xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`],
+    ["_rels/.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`],
+    ["word/document.xml", doc]]);
+}
+function printPdf() {
+  const w = window.open("", "_blank");
+  if (!w) return status("Popup blocked — allow popups for sayless.run, then press PDF again.");
+  const paras = t => t.split(/\n{2,}/).map(p => `<p>${escXml(p)}</p>`).join("");
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>transcript</title><style>body{font:16px/1.6 Georgia,serif;max-width:700px;margin:40px auto;padding:0 20px;color:#000}h1{font-size:24px}</style></head><body><h1>Transcript</h1>${paras(transcriptText())}${pendingPlain ? `<h1>Translation</h1>${paras(pendingPlain)}` : ""}<script>onload=()=>print()<\/script></body></html>`);
+  w.document.close();
+  status("Print dialog opened — choose Save as PDF.");
+}
+const EXPORTS = {
+  txt: () => ["transcript.txt", transcriptText(), "text/plain;charset=utf-8"],
+  md: c => ["transcript.md", makeMd(c), "text/markdown;charset=utf-8"],
+  srt: c => ["transcript.srt", c.map((x, i) => `${i + 1}\\n${ts(x.start, ",")} --> ${ts(x.end, ",")}\\n${wrap42(x.text)}`).join("\\n\\n") + "\\n", "text/plain;charset=utf-8"],
+  vtt: c => ["transcript.vtt", "WEBVTT\\n\\n" + c.map(x => `${ts(x.start, ".")} --> ${ts(x.end, ".")}\\n${wrap42(x.text)}`).join("\\n\\n") + "\\n", "text/vtt;charset=utf-8"],
+  ass: c => ["transcript.ass", makeAss(c), "text/plain;charset=utf-8"],
+  sbv: c => ["transcript.sbv", makeSbv(c), "text/plain;charset=utf-8"],
+  ttml: c => ["transcript.ttml", makeTtml(c), "application/ttml+xml;charset=utf-8"],
+  json: (c, tr) => ["transcript.json", makeJson(c, tr), "application/json;charset=utf-8"],
+  csv: (c, tr) => ["transcript.csv", makeCsv(c, tr), "text/csv;charset=utf-8"],
+  timestamps: c => ["transcript-timestamps.txt", makeTimestamps(c), "text/plain;charset=utf-8"],
+  docx: () => ["transcript.docx", makeDocx(), "application/vnd.openxmlformats-officedocument.wordprocessingml.document"],
+};
+document.querySelectorAll("[data-fmt]").forEach(b => b.onclick = () => {
+  const fmt = b.dataset.fmt;
+  if (noText()) return;
+  if (fmt === "pdf") return printPdf();
+  const cues = exportCues(), tr = pendingCues;
+  if (fmt === "bilingual") {
+    if (!tr) return status("Translate first, then download the bilingual SRT.");
+    saveFile("transcript-bilingual.srt", makeBilingual(cues, tr), "text/plain;charset=utf-8");
+    return status(`Bilingual SRT saved: ${cues.length} cues, original + translation.`);
+  }
+  const [name, data, type] = EXPORTS[fmt](cues, tr);
+  saveFile(name, data, type);
+  status(`${fmt.toUpperCase()} saved${["srt","vtt","ass","sbv","ttml","csv","json","timestamps"].includes(fmt) ? `: ${cues.length} cues` : ""}.`);
+});
 
 // ---- AI check & translate (user's own key, browser-only storage) ----
 const PROVIDERS = {
