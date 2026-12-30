@@ -87,7 +87,7 @@ button:focus-visible,label.file:focus-within{outline:2px solid #000;outline-offs
 .pfoot .footrow button:active{background:#000;color:#fff}
 #googletranslate{min-height:64px;border:1px solid #000;background:#000;color:#fff;font-size:16px;font-weight:700;cursor:pointer}
 #aicheck{min-height:64px;border:1px solid #000;background:#fff;color:#000;font-size:16px;font-weight:600;cursor:pointer}
-.count{margin-left:auto;color:#777;font-size:13px;font-variant-numeric:tabular-nums}
+.autot{margin-left:auto;font-size:13px;color:#555;display:inline-flex;gap:6px;align-items:center;cursor:pointer}.autot input{width:18px;height:18px;accent-color:#000}.count{margin-left:8px;color:#777;font-size:13px;font-variant-numeric:tabular-nums}
 #mic{min-width:0;min-height:64px}
 label.file{min-width:0;gap:9px;padding:0 10px;text-align:center;line-height:1.15}
 label.file svg{width:27px;height:27px;flex:none}
@@ -181,7 +181,7 @@ without uploading the file anywhere.</pre></details>
       <div class="pfoot">
         <button id="googletranslate"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M3 7h14"/><path d="m13 3 4 4-4 4"/><path d="M21 17H7"/><path d="m11 13-4 4 4 4"/></svg><span>Translate</span></button>
         <button id="aicheck"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M7 2l1.6 4.4L13 8l-4.4 1.6L7 14l-1.6-4.4L1 8l4.4-1.6z" fill="currentColor" stroke="none"/><path d="m9 17 4 4L22 12" stroke-width="2.6"/></svg><span>AI check</span></button>
-        <div class="footrow"><button id="copy-right"><svg class="ic ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><rect x="8" y="8" width="13" height="13"/><path d="M16 8V3H3v13h5"/></svg><span>Copy</span></button><span class="count" id="count-right">0</span></div>
+        <div class="footrow"><button id="copy-right"><svg class="ic ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><rect x="8" y="8" width="13" height="13"/><path d="M16 8V3H3v13h5"/></svg><span>Copy</span></button><label class="autot" title="Automatically send transcript text to Google Translate"><input type="checkbox" id="autotranslate"> Auto Google</label><span class="count" id="count-right">0</span></div>
       </div>
     </section>
   </div>
@@ -214,15 +214,15 @@ without uploading the file anywhere.</pre></details>
     <h2>Need it cleaned, translated or bulk?</h2>
     <p>Lectures, courses, interviews and videos — cleaned by hand, names and terms checked, same day for most files. <strong>First minute free</strong> so you can check quality before ordering.</p>
     <p class="prices">$15 up to 30 min &middot; $45 up to 2 hours &middot; $99 up to 5 hours + translation</p>
-    <div class="row"><a class="btnlink black" href="https://t.me/callmeonetwo">Order in Telegram</a><a class="btnlink" href="donate.html">Donate</a><button class="btnlink sharebtn" type="button">Share SayLess</button></div>
+    <div class="row"><a class="btnlink black" href="https://t.me/callmeonetwo" target="_blank" rel="noopener noreferrer">Order in Telegram</a><a class="btnlink" href="donate.html">Donate</a><button class="btnlink sharebtn" type="button">Share SayLess</button></div>
   </section>
   <div id="afterdl" hidden>
     <p>Saved. Worked in your language?</p>
-    <div class="row"><a class="btnlink black" href="donate.html">Donate</a><button class="btnlink sharebtn" type="button">Share SayLess</button><a class="btnlink" href="https://t.me/callmeonetwo">Tell me</a></div>
+    <div class="row"><a class="btnlink black" href="donate.html">Donate</a><button class="btnlink sharebtn" type="button">Share SayLess</button><a class="btnlink" href="https://t.me/callmeonetwo" target="_blank" rel="noopener noreferrer">Tell me</a></div>
   </div>
   <details id="ai">
     <summary>AI settings</summary>
-    <div class="lead">Google translation needs no key and runs automatically. For AI check and AI translation, add a free key from Gemini, Groq, OpenRouter or DeepSeek.</div>
+    <div class="lead">Google translation needs no key. It runs only when you press Translate, unless you turn on Auto Google in the translation panel (that sends transcript text to Google automatically). For AI check and AI translation, add a free key from Gemini, Groq, OpenRouter or DeepSeek.</div>
     <div id="provider-steps"></div>
     <div class="warn">Your key stays in this browser and goes only to the provider you chose. Never share it.</div>
     <label for="provider">Provider</label>
@@ -236,8 +236,8 @@ without uploading the file anywhere.</pre></details>
     <div class="note">Free limits can run out. Wait, split a long file, or switch provider. Google translation uses a free unofficial endpoint and sends the transcript text to Google.</div>
   </details>
 
-  <footer><nav><a href="how-it-works.html">How it works</a><a href="contacts.html">Contacts</a><a href="privacy.html">Privacy policy</a><a href="cookies.html">Cookie policy</a><a href="faq.html">FAQ</a><a href="donate.html">Donate</a><a href="contacts.html#feedback">Feedback</a></nav>SayLess by callmeonetwo. Built on <a href="https://github.com/dkaraush/tinyasr">tinyasr</a>.</footer>
-  <div id="privacy" hidden><div class="inner"><p>No tracking cookies. Settings and your key stay in this browser.</p><button id="privacy-ok">OK</button></div></div>
+  <footer><nav><a href="how-it-works.html">How it works</a><a href="contacts.html">Contacts</a><a href="privacy.html">Privacy policy</a><a href="cookies.html">Cookie policy</a><a href="faq.html">FAQ</a><a href="donate.html">Donate</a><a href="contacts.html#feedback">Feedback</a></nav>SayLess by callmeonetwo. Built on <a href="https://github.com/dkaraush/tinyasr" target="_blank" rel="noopener noreferrer">tinyasr</a>.</footer>
+  <div id="privacy" hidden><div class="inner"><p>No tracking cookies. Audio stays on your device. Transcript text goes to Google or your AI provider only when you press Translate / AI check, or turn on Auto Google.</p><button id="privacy-ok">OK</button></div></div>
   <select id="model" hidden></select>
   <select id="lang" hidden></select>
 </main>
@@ -453,11 +453,11 @@ onmessage = async ev => {
 <script>
 const $ = id => document.getElementById(id);
 const status = s => $("status").innerHTML = s;
-const esc = s => String(s).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 // models next to the page (repository root: models/); downloaded on first use. They're stored gzip-compressed
 // (name.gz, unpacked here); a plain file of the name is used when there's no .gz. mb: the download (gzip) size
-const BASE = "https://raw.githubusercontent.com/dkaraush/tinyasr/main/models/";
+const BASE = "https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/";
 // langs: what the page offers; English only in en-ru-uk (the other models still write English words said inside their speech)
 const MODELS = [
   { file: "en-ru-uk.tzf", name: "English, Russian, Ukrainian", langs: ["en", "ru", "uk"], mb: 33.4 },
@@ -657,7 +657,7 @@ $("lang").addEventListener("change", () => {
 });
 
 const threads = self.crossOriginIsolated && typeof SharedArrayBuffer === "function" ? Math.min(4, navigator.hardwareConcurrency || 1) : 1;
-const get = f => fetch("https://dkaraush.github.io/tinyasr/web/" + f).then(r => { if (!r.ok) throw new Error(`${f}: ${r.status}`); return r.arrayBuffer(); });
+const get = f => fetch("https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/web/" + f).then(r => { if (!r.ok) throw new Error(`${f}: ${r.status}`); return r.arrayBuffer(); });
 function engineWorker(id) {
   const src = URL.createObjectURL(new Blob([$("threads-src").textContent, $(id).textContent], { type: "text/javascript" }));
   const w = new Worker(src);
@@ -1391,7 +1391,7 @@ async function aiCall(system, user, keyOverride) {
 
 const GT_CODES = { "zh-Hans":"zh-CN", "zh-Hant":"zh-TW", yue:"yue" }; const targetCode=()=>$("targetlang").value; const targetName=()=>{try{return new Intl.DisplayNames(["en"],{type:"language"}).of(targetCode().split("-")[0])}catch{return targetCode()}};
 async function googleTranslate(text, lang) {
-  const url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=" + GT_CODES[lang] + "&dt=t&q=" + encodeURIComponent(text);
+  const url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=" + encodeURIComponent(GT_CODES[lang] || lang) + "&dt=t&q=" + encodeURIComponent(text);
   const r = await fetch(url);
   if (!r.ok) throw new Error("Google Translate " + r.status + (r.status === 429 ? " (rate limit — wait a bit or use AI translate)" : ""));
   const j = await r.json();
@@ -1495,17 +1495,21 @@ function scheduleAutoTranslate(){
     const t=transcriptText(); updateCounts();
     if(!t||autoBusy||recording)return;
     const src=auto()?lastLang():base(theLang());
+    if(src!==targetCode() && lsGet("tinyasr.autotranslate")!=="1")return;
     if(src===targetCode()){pendingPlain=t;pendingCues=null;$("corrected").textContent=t;updateCounts();return;}
     autoBusy=true; try{await runAi("google");}finally{autoBusy=false;updateCounts();}
   },700);
 }
 function syncTargetChips(){document.querySelectorAll(".tchip").forEach(x=>x.classList.toggle("active",x.dataset.target===targetCode()));}
 syncTargetChips();
+$("autotranslate").checked=lsGet("tinyasr.autotranslate")==="1";
+$("autotranslate").addEventListener("change",e=>{lsSet("tinyasr.autotranslate",e.target.checked?"1":"");if(e.target.checked)scheduleAutoTranslate();});
 document.querySelectorAll(".tchip").forEach(x=>x.onclick=()=>{$("targetlang").value=x.dataset.target;$("targetlang").dispatchEvent(new Event("change"));});
 $("targetlang").addEventListener("change",()=>{lsSet("tinyasr.target",targetCode());syncTargetChips();scheduleAutoTranslate();});
 $("searchtoggle").onclick=()=>{const s=$("langsearch"),open=s.classList.toggle("open");$("searchtoggle").setAttribute("aria-expanded",open);if(open)s.focus();};
 $("copy-right").onclick=async()=>{if(!pendingPlain)return status("Nothing to copy yet.");try{await navigator.clipboard.writeText(pendingPlain);status("Translation copied.");}catch{status("Copy was blocked by the browser.");}};
 let editTimer=null;
+$("out").addEventListener("paste",e=>{e.preventDefault();document.execCommand("insertText",false,(e.clipboardData||window.clipboardData).getData("text"));});
 $("out").addEventListener("focus",()=>{if(!transcriptText())$("out").innerHTML="";});
 $("out").addEventListener("blur",()=>{if(!transcriptText())show();});
 $("out").addEventListener("input",()=>{
