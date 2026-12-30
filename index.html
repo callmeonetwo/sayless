@@ -640,6 +640,7 @@ function saveLang(l) { try { localStorage.setItem("tinyasr.lang", l); } catch {}
 let worker, recording = null, recAudio = [], fileMode = false, ready = false, startSeq = 0;
 let paras = [[]], frozen = [], openW = [], tail = [];  // frozen words, per recording (paragraph)
 const loaded = {}, loading = {};
+let fileSnapshot = null;  // text before a file transcription, restored if the worker fails
 
 function fillLangs() {
   $("lang").hidden = auto();
@@ -682,6 +683,7 @@ async function boot() {
   ]);
   worker = engineWorker("worker-src");
   worker.onmessage = onWorker;
+  worker.onerror = ev => onWorker({ data: { type: "error", text: ev.message || "worker error" } });
   worker.postMessage({ type: "init", wasm, vad, para, mt, threads, helper: $("helper-src").textContent }, [wasm, vad].concat(para ? [para] : []).concat(mt ? [mt] : []));
 }
 
@@ -754,6 +756,20 @@ function onWorker(ev) {
   } else if (m.type === "error") {
     status("Error: " + esc(m.text));
     for (const f in loading) { loading[f].fail(new Error(m.text)); delete loading[f]; }
+    // never leave the UI locked after a worker failure
+    busy(false); fileMode = false;
+    if (recording) { try { closeMic(recording); } catch {} recording = null; }
+    if (starting) { startSeq++; starting = false; stopWhileStarting = null;
+      if (pendingMic) { try { closeMic(pendingMic); } catch {} pendingMic = null; } }
+    micIdle();
+    if (fileSnapshot && !paras.flat().length) {  // file failed in the worker: bring the old text back
+      paras = fileSnapshot.paras; paraSrc = fileSnapshot.paraSrc;
+      cueOverride = fileSnapshot.cueOverride; correctedPlain = fileSnapshot.correctedPlain;
+      pendingCues = fileSnapshot.pendingCues; pendingPlain = fileSnapshot.pendingPlain; pendingKind = fileSnapshot.pendingKind;
+      const box = $("corrected"); if (box) box.textContent = pendingPlain || "Translation appears here.";
+      renderFrozen(); show(); status("Error: " + esc(m.text) + " Previous text kept.");
+    }
+    fileSnapshot = null;
   } else if (m.type === "events") {
     if (m.reset) { paras[paras.length - 1].length = 0; openW = []; tail = []; renderFrozen(); }  // in place: rec.para stays this array
     for (const e of m.ev) {
@@ -767,6 +783,7 @@ function onWorker(ev) {
   } else if (m.type === "progress") {
     status(`Transcribing… <progress value="${m.done}" max="1"></progress> ${(100 * m.done).toFixed(0)}%`);
   } else if (m.type === "filedone") {
+    fileSnapshot = null;
     status("Done."); busy(false); scheduleAutoTranslate();
   }
 }
@@ -891,7 +908,7 @@ document.querySelectorAll(".chip").forEach(c => c.onclick = () => {
   document.querySelectorAll(".chip").forEach(x => x.classList.toggle("active", x === c));
   c.dataset.lang==="auto"?pickAuto():pickLang(+c.dataset.model, c.dataset.lang);
 });
-let pendingMic = null;  // mic opened, model still downloading: cancel must close it
+let pendingMic = null, stopWhileStarting = null;  // mic opened, model still downloading
 function micErr(err) {
   const n = err?.name || "";
   if (n === "NotAllowedError" || n === "SecurityError")
@@ -904,7 +921,12 @@ function micErr(err) {
 }
 $("mic").onclick = async () => {
   if (recording) { stopMic(); return; }
-  if (starting) { startSeq++; if (pendingMic) { closeMic(pendingMic); pendingMic = null; } micIdle(); busy(false); status("Stopped."); return; }
+  if (starting) {  // Stop while the model downloads: keep the buffered speech, finish once loaded
+    if (stopWhileStarting) stopWhileStarting();
+    $("mic").disabled = true; $("mic").innerHTML = "<span>Finishing…</span>";
+    status("Stopping — finishing the model download, your speech is kept.");
+    return;
+  }
   if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
     status("Microphone needs a secure page. Open https://sayless.run directly in Chrome and press Record there.");
     return;
@@ -920,9 +942,12 @@ $("mic").onclick = async () => {
   // and speech is buffered while the model downloads (30-38 MB on first use), then replayed into the
   // session. Downloading first meant no prompt and no recording for a long while after pressing Record.
   recAudio = [];
+  commitEdits();  // manual edits / applied result become the base text, so the new recording appends to TXT/Copy too
   newPara();  // a new recording, a new paragraph
   const rec = { lang: startLang, file: MODELS[mi].file, step: 0, busy: false, done: false, para: paras[paras.length - 1] };
-  let peak = 0, heard = 0, raw = true, sessionStarted = false, failed = false;
+  let peak = 0, heard = 0, raw = true, sessionStarted = false, failed = false, stopRequested = false;
+  stopWhileStarting = () => { stopRequested = true;
+    if (pendingMic) pendingMic.stream.getTracks().forEach(t => t.stop()); };
   const onChunk = x => {
     for (const v of x) peak = Math.max(peak, Math.abs(v));
     heard += x.length;
@@ -947,7 +972,9 @@ $("mic").onclick = async () => {
     status(loaded[MODELS[mi].file] ? "Allow microphone access if the browser asks…" : "Allow microphone access if the browser asks. Recording starts now; the speech model downloads in parallel, keep speaking.");
     const micP = openMic(true, onChunk);
     const modelP = getModel(mi);
-    micP.then(m => { pendingMic = m; if (seq !== startSeq || failed) { closeMic(m); if (pendingMic === m) pendingMic = null; } }, () => {});
+    micP.then(m => { pendingMic = m;
+      if (stopRequested) m.stream.getTracks().forEach(t => t.stop());
+      if (seq !== startSeq || failed) { closeMic(m); if (pendingMic === m) pendingMic = null; } }, () => {});
     const [micStream] = await Promise.all([micP, modelP]);
     if (seq !== startSeq) return;  // cancelled meanwhile; pendingMic already closed above
     pendingMic = null;
@@ -956,12 +983,13 @@ $("mic").onclick = async () => {
     recording = { stream, ctx, rec };
     sessionStarted = true;
     for (const c of recAudio) { const x = c.slice(); worker.postMessage({ type: "audio", x }, [x.buffer]); }
-    starting = false;
+    if (stopRequested) { starting = false; stopWhileStarting = null; stopMic(); return; }
+    starting = false; stopWhileStarting = null;
     $("mic").disabled = false; micRecording();
     status("Listening… tap Stop when done.");
     if (auto()) autoStep(rec);
   } catch (err) {
-    failed = true;
+    failed = true; stopWhileStarting = null;
     if (pendingMic) { closeMic(pendingMic); pendingMic = null; }
     if (seq === startSeq) { micIdle(); busy(false); status(micErr(err)); }
   }
@@ -1075,11 +1103,6 @@ function wav(chunks) {
 async function transcribeFile(f) {
   if (!ready) return;
   if (recording) stopMic();
-  fileMode = true; clearText();
-  const pl = $("player"); pl.src = URL.createObjectURL(f); pl.style.display = "block"; pl.dataset.p = "0";
-  paraSrc[0] = pl.src;
-  const video = f.type.startsWith("video");
-  pl.style.height = video ? "" : "54px"; pl.style.background = video ? "#000" : "transparent";
   busy(true);
   try {
     const mi = +$("model").value;
@@ -1090,8 +1113,6 @@ async function transcribeFile(f) {
     const x = (await off.startRendering()).getChannelData(0).slice();
     let L = auto() ? null : theLang(), file = MODELS[mi]?.file;
     if (auto()) {
-      // all the speech tinylid can take (<= 30 s; the more it hears, the surer it is), else the shorter windows; else the
-      // remembered language
       let r = null;
       const sp = speechOnly(x).length / 16000;
       let first = null;
@@ -1104,7 +1125,6 @@ async function transcribeFile(f) {
       let mi2;
       if (r?.sure && r.lang in MODEL_OF) { L = r.lang; mi2 = MODEL_OF[L]; saveLang(L); status(`Detected ${esc(langName(L))} (${Math.round(100 * r.p)}%)…`); }
       else {
-        // not sure: the likeliest, unless that is little more than a guess (LID_MOVE) and there is a remembered language
         const t = first && !first.sure ? likeliest(first) : null;
         if (t && (t.p >= LID_MOVE || !savedLang())) { L = t.lang; mi2 = MODEL_OF[L]; status(`Language not clear; using the likeliest, ${esc(langName(L))} (${Math.round(100 * t.p)}%)…`); }
         else { L = lastLang(); mi2 = MODEL_OF[L]; status(r?.sure ? `This sounds like ${esc(langName(r.lang))}, which no model recognizes yet; using ${esc(langName(L))}…` : `Language not clear; using ${esc(langName(L))}…`); }
@@ -1112,9 +1132,17 @@ async function transcribeFile(f) {
       file = MODELS[mi2].file;
       await getModel(mi2);
     } else await getModel(mi);
+    // decoded and model ready: only now replace the old text (a broken file keeps it)
+    fileSnapshot = { paras: JSON.parse(JSON.stringify(paras)), paraSrc: paras.map(() => null),
+      cueOverride, correctedPlain, pendingCues, pendingPlain, pendingKind };
+    fileMode = true; clearText();
+    const pl = $("player"); pl.src = URL.createObjectURL(f); pl.style.display = "block"; pl.dataset.p = "0";
+    paraSrc[0] = pl.src;
+    const video = f.type.startsWith("video");
+    pl.style.height = video ? "" : "54px"; pl.style.background = video ? "#000" : "transparent";
     status("Transcribing…");
     worker.postMessage({ type: "file", file, x, lang: code(file, L) }, [x.buffer]);
-  } catch (err) { busy(false); status("Could not decode the file: " + esc(err.message)); }
+  } catch (err) { busy(false); fileMode = false; status("Could not open " + esc(f.name) + ": " + esc(err.message) + ". Previous text kept."); }
 }
 $("file").onchange = () => $("file").files[0] && transcribeFile($("file").files[0]);
 document.addEventListener("dragover", ev => ev.preventDefault());
@@ -1182,7 +1210,60 @@ function buildCues() {
   }
   return cues;
 }
-const cueText = (c, i) => (cueOverride && cueOverride[i]) || c.text;
+const cueText = (c, i) => (cueOverride && cueOverride[i] !== undefined) ? cueOverride[i] : c.text;
+// Edited / applied plain text spread over the existing cues (proportional to their length),
+// so manual edits reach SRT/VTT and subtitle translation, not just TXT.
+function distributeEdited(text) {
+  const cues = buildCues(); if (!cues.length) return null;
+  const trimmed = String(text || "").trim();
+  if (!trimmed) return cues.map(() => "");
+  let tokens = trimmed.match(/\S+/g) || [], joiner = " ";
+  if (tokens.length === 1 && /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/.test(trimmed)) {
+    tokens = Array.from(trimmed.replace(/\s+/g, "")); joiner = "";
+  }
+  const weights = cues.map(c => Math.max(1, Array.from(c.text).length));
+  const totalW = weights.reduce((a, b) => a + b, 0), out = [];
+  let pos = 0, cum = 0;
+  cues.forEach((c, i) => {
+    cum += weights[i];
+    if (i === cues.length - 1) { out.push(tokens.slice(pos).join(joiner)); return; }
+    const rest = cues.length - i - 1;
+    let target = Math.round(tokens.length * cum / totalW);
+    if (tokens.length - pos > rest) target = Math.max(target, pos + 1);
+    if (tokens.length >= cues.length) target = Math.min(target, tokens.length - rest);
+    target = Math.max(pos, Math.min(tokens.length, target));
+    out.push(tokens.slice(pos, target).join(joiner)); pos = target;
+  });
+  return out;
+}
+function syncEditedCues() { if (correctedPlain && !cueOverride) cueOverride = distributeEdited(correctedPlain); }
+function clearPending() {
+  pendingCues = null; pendingPlain = ""; pendingKind = "";
+  const box = $("corrected"); if (box) box.innerHTML = '<span class="empty">Translation appears here.</span>';
+  const r = $("replace"); if (r) r.disabled = true;
+  ["translated-srt", "translated-txt"].forEach(id => { const b = $(id); if (b) b.disabled = true; });
+}
+const pendingIsTranslation = () => ["translate", "translate-check", "google"].includes(pendingKind) && !!pendingPlain;
+// Fold edits / an applied result into the base words and reset, so a new recording appends everywhere.
+function commitEdits() {
+  syncEditedCues();
+  if (cueOverride) {
+    const cues = buildCues(), words = [];
+    cues.forEach((c, i) => {
+      const t = (cueOverride[i] || "").trim(); if (!t) return;
+      let toks = t.match(/\S+/g) || [];
+      if (toks.length === 1 && /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/.test(t)) toks = Array.from(t.replace(/\s+/g, ""));
+      toks.forEach((tok, j) => words.push({ text: tok,
+        start: c.start + (c.end - c.start) * j / Math.max(1, toks.length),
+        end: c.start + (c.end - c.start) * (j + 1) / Math.max(1, toks.length) }));
+    });
+    paras = [words]; paraSrc = [words.length ? (paraSrc[0] || null) : null];
+  } else if (correctedPlain.trim()) {
+    const toks = correctedPlain.trim().match(/\S+/g) || [];
+    paras = [toks.map((tok, i) => ({ text: tok, start: i * 0.4, end: i * 0.4 + 0.35 }))]; paraSrc = [null];
+  } else { clearPending(); return; }  // a pending result would go stale once new speech appends
+  correctedPlain = ""; cueOverride = null; clearPending(); renderFrozen(); show();
+}
 function wrap42(text) {
   const words = text.split(/\s+/).filter(Boolean), lines = []; let line = "";
   for (const w of words) {
@@ -1196,8 +1277,15 @@ const ts = (t, sep) => {
   const p = (n, l = 2) => String(n).padStart(l, "0");
   return `${p(h)}:${p(m)}:${p(s)}${sep}${p(ms, 3)}`;
 };
-const makeSrt = texts => buildCues().map((c, i) => `${i + 1}\n${ts(c.start, ",")} --> ${ts(c.end, ",")}\n${wrap42((texts && texts[i]) || cueText(c, i))}`).join("\n\n") + "\n";
-const makeVtt = texts => "WEBVTT\n\n" + buildCues().map((c, i) => `${ts(c.start, ".")} --> ${ts(c.end, ".")}\n${wrap42((texts && texts[i]) || cueText(c, i))}`).join("\n\n") + "\n";
+const cueRows = (cues, texts) => cues.map((c, i) => ({ c, t: (texts && texts[c.i ?? i]) || c.text }))
+  .filter(x => x.t && x.t.trim());
+const makeSrtCues = (cues, texts) => { const r = cueRows(cues, texts);
+  return r.map((x, j) => `${j + 1}\n${ts(x.c.start, ",")} --> ${ts(x.c.end, ",")}\n${wrap42(x.t)}`).join("\n\n") + (r.length ? "\n" : ""); };
+const makeVttCues = (cues, texts) => "WEBVTT\n\n" +
+  cueRows(cues, texts).map(x => `${ts(x.c.start, ".")} --> ${ts(x.c.end, ".")}\n${wrap42(x.t)}`).join("\n\n") + "\n";
+const currentCues = () => { syncEditedCues(); return buildCues().map((c, i) => ({ ...c, i, text: cueText(c, i) })); };
+const makeSrt = texts => makeSrtCues(currentCues(), texts);
+const makeVtt = texts => makeVttCues(currentCues(), texts);
 function showAfterDl() { const e = $("afterdl"); if (e) e.hidden = false; }
 function saveFile(name, text, type) {
   showAfterDl();
@@ -1205,17 +1293,20 @@ function saveFile(name, text, type) {
   a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
-const transcriptText = () => (correctedPlain || (cueOverride ? buildCues().map((c, i) => cueText(c, i)).join(" ")
-  : paras.map(p => spans(p)).join("\n\n"))).trim();
+const transcriptText = () => { syncEditedCues();
+  return (correctedPlain || (cueOverride ? buildCues().map((c, i) => cueText(c, i)).filter(Boolean).join(" ")
+  : paras.map(p => spans(p)).join("\n\n"))).trim(); };
 const noText = () => { if (transcriptText()) return false; status("Nothing yet — record or upload audio first."); return true; };
 $("copy").onclick = async () => { if (noText()) return; try { await navigator.clipboard.writeText(transcriptText()); status("Transcript copied."); } catch { status("Copy was blocked by the browser. Select the text and copy it manually."); } };
 // ---- export formats (all generated in the browser) ----
 const escXml = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-const csvCell = s => '"' + String(s).replace(/"/g, '""') + '"';
+const csvCell = s => { let v = String(s);
+  if (/^\s*[=+\-@\t\r|%]/.test(v)) v = "'" + v;  // spreadsheet formula injection
+  return '"' + v.replace(/"/g, '""') + '"'; };
 // cues with current text; typed text without timing gets one cue per sentence, 4s each
 function exportCues() {
-  const c = buildCues();
-  if (c.length) return c.map((x, i) => ({ start: x.start, end: x.end, text: cueText(x, i) }));
+  const c = currentCues().filter(x => x.text.trim());
+  if (c.length) return c;
   const t = transcriptText(); if (!t) return [];
   const parts = t.match(/[^.!?…\n]+[.!?…]*/g)?.map(s => s.trim()).filter(Boolean) || [t];
   return parts.map((text, i) => ({ start: i * 4, end: i * 4 + 3.5, text }));
@@ -1227,15 +1318,18 @@ const makeAss = cues => `[Script Info]\nTitle: SayLess transcript\nScriptType: v
 const makeSbv = cues => cues.map(c => `${ts(c.start, ".")},${ts(c.end, ".")}\n${wrap42(c.text)}`).join("\n\n") + "\n";
 const makeTtml = cues => `<?xml version="1.0" encoding="UTF-8"?>\n<tt xmlns="http://www.w3.org/ns/ttml" xml:lang="und"><body><div>\n` +
   cues.map(c => `<p begin="${ts(c.start, ".")}" end="${ts(c.end, ".")}">${escXml(c.text)}</p>`).join("\n") + "\n</div></body></tt>\n";
-const makeBilingual = (cues, tr) => cues.map((c, i) => `${i + 1}\n${ts(c.start, ",")} --> ${ts(c.end, ",")}\n${wrap42(c.text)}\n${wrap42(tr[i] || "")}`).join("\n\n") + "\n";
+const makeBilingual = (cues, tr) => cues.map((c, i) => `${i + 1}\n${ts(c.start, ",")} --> ${ts(c.end, ",")}\n${wrap42(c.text)}\n${wrap42(tr[c.i ?? i] || "")}`).join("\n\n") + "\n";
 const makeTimestamps = cues => cues.map(c => `[${ts(c.start, ".").slice(0, 8)}] ${c.text}`).join("\n") + "\n";
 const makeCsv = (cues, tr) => "index,start,end,start_time,end_time,text,translation\n" +
-  cues.map((c, i) => [i + 1, c.start.toFixed(3), c.end.toFixed(3), ts(c.start, "."), ts(c.end, "."), csvCell(c.text), csvCell(tr?.[i] || "")].join(",")).join("\n") + "\n";
+  cues.map((c, i) => [i + 1, c.start.toFixed(3), c.end.toFixed(3), ts(c.start, "."), ts(c.end, "."), csvCell(c.text), csvCell(tr?.[c.i ?? i] || "")].join(",")).join("\n") + "\n";
 const makeJson = (cues, tr) => JSON.stringify({ title: "SayLess transcript", exportedAt: new Date().toISOString(),
-  transcript: transcriptText(), translation: pendingPlain || null,
-  cues: cues.map((c, i) => ({ index: i + 1, start: +c.start.toFixed(3), end: +c.end.toFixed(3), text: c.text, translation: tr?.[i] || null })) }, null, 2);
+  transcript: transcriptText(),
+  translation: pendingIsTranslation() ? pendingPlain : null,
+  corrected: pendingKind === "check" ? pendingPlain : null,
+  cues: cues.map((c, i) => ({ index: i + 1, start: +c.start.toFixed(3), end: +c.end.toFixed(3), text: c.text, translation: tr?.[c.i ?? i] || null })) }, null, 2);
+const pendingLabel = () => pendingKind === "check" ? "AI check" : pendingIsTranslation() ? "Translation" : "";
 const makeMd = cues => `# Transcript\n\n${transcriptText()}\n` +
-  (pendingPlain ? `\n## Translation\n\n${pendingPlain}\n` : "") +
+  (pendingLabel() && pendingPlain ? `\n## ${pendingLabel()}\n\n${pendingPlain}\n` : "") +
   `\n## Timestamps\n\n` + cues.map(c => `- \`${ts(c.start, ".").slice(0, 8)}\` ${c.text}`).join("\n") + "\n";
 // minimal DOCX: stored (uncompressed) OOXML zip, built by hand — no library
 const CRC_TABLE = (() => { const t = new Uint32Array(256);
@@ -1265,7 +1359,7 @@ function makeDocx() {
   const para = (text, bold, size) => `<w:p><w:r>${bold || size ? `<w:rPr>${bold ? "<w:b/>" : ""}${size ? `<w:sz w:val="${size}"/>` : ""}</w:rPr>` : ""}<w:t xml:space="preserve">${escXml(text)}</w:t></w:r></w:p>`;
   const body = [para("Transcript", true, 36),
     ...transcriptText().split(/\n{2,}/).map(p => para(p)),
-    ...(pendingPlain ? [para("Translation", true, 32), ...pendingPlain.split(/\n{2,}/).map(p => para(p))] : [])].join("");
+    ...(pendingLabel() && pendingPlain ? [para(pendingLabel(), true, 32), ...pendingPlain.split(/\n{2,}/).map(p => para(p))] : [])].join("");
   const doc = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body}</w:body></w:document>`;
   return zipStore([
     ["[Content_Types].xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`],
@@ -1276,15 +1370,15 @@ function printPdf() {
   const w = window.open("", "_blank");
   if (!w) return status("Popup blocked — allow popups for sayless.run, then press PDF again.");
   const paras = t => t.split(/\n{2,}/).map(p => `<p>${escXml(p)}</p>`).join("");
-  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>transcript</title><style>body{font:16px/1.6 Georgia,serif;max-width:700px;margin:40px auto;padding:0 20px;color:#000}h1{font-size:24px}</style></head><body><h1>Transcript</h1>${paras(transcriptText())}${pendingPlain ? `<h1>Translation</h1>${paras(pendingPlain)}` : ""}<script>onload=()=>print()<\/script></body></html>`);
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>transcript</title><style>body{font:16px/1.6 Georgia,serif;max-width:700px;margin:40px auto;padding:0 20px;color:#000}h1{font-size:24px}</style></head><body><h1>Transcript</h1>${paras(transcriptText())}${pendingLabel() && pendingPlain ? `<h1>${pendingLabel()}</h1>${paras(pendingPlain)}` : ""}<script>onload=()=>print()<\/script></body></html>`);
   w.document.close();
   showAfterDl(); status("Print dialog opened — choose Save as PDF.");
 }
 const EXPORTS = {
   txt: () => ["transcript.txt", transcriptText(), "text/plain;charset=utf-8"],
   md: c => ["transcript.md", makeMd(c), "text/markdown;charset=utf-8"],
-  srt: c => ["transcript.srt", c.map((x, i) => `${i + 1}\\n${ts(x.start, ",")} --> ${ts(x.end, ",")}\\n${wrap42(x.text)}`).join("\\n\\n") + "\\n", "text/plain;charset=utf-8"],
-  vtt: c => ["transcript.vtt", "WEBVTT\\n\\n" + c.map(x => `${ts(x.start, ".")} --> ${ts(x.end, ".")}\\n${wrap42(x.text)}`).join("\\n\\n") + "\\n", "text/vtt;charset=utf-8"],
+  srt: c => ["transcript.srt", makeSrtCues(c), "text/plain;charset=utf-8"],
+  vtt: c => ["transcript.vtt", makeVttCues(c), "text/vtt;charset=utf-8"],
   ass: c => ["transcript.ass", makeAss(c), "text/plain;charset=utf-8"],
   sbv: c => ["transcript.sbv", makeSbv(c), "text/plain;charset=utf-8"],
   ttml: c => ["transcript.ttml", makeTtml(c), "application/ttml+xml;charset=utf-8"],
@@ -1297,7 +1391,7 @@ document.querySelectorAll("[data-fmt]").forEach(b => b.onclick = () => {
   const fmt = b.dataset.fmt;
   if (noText()) return;
   if (fmt === "pdf") return printPdf();
-  const cues = exportCues(), tr = pendingCues;
+  const cues = exportCues(), tr = pendingIsTranslation() ? pendingCues : null;
   if (fmt === "bilingual") {
     if (!tr) return status("Translate first, then download the bilingual SRT.");
     saveFile("transcript-bilingual.srt", makeBilingual(cues, tr), "text/plain;charset=utf-8");
@@ -1390,7 +1484,30 @@ async function aiCall(system, user, keyOverride) {
 }
 
 const GT_CODES = { "zh-Hans":"zh-CN", "zh-Hant":"zh-TW", yue:"yue" }; const targetCode=()=>$("targetlang").value; const targetName=()=>{try{return new Intl.DisplayNames(["en"],{type:"language"}).of(targetCode().split("-")[0])}catch{return targetCode()}};
-async function googleTranslate(text, lang) {
+// Split long text without losing any of it (the old regex dropped the tail of no-space CJK text).
+// Returns [{text, sep}] where sep is the whitespace consumed at the break ("" for a hard split).
+function splitText(text, limit) {
+  const out = []; let rest = String(text);
+  while (rest.length > limit) {
+    const win = rest.slice(0, limit);
+    let cut = -1, sep = "";
+    for (let i = win.length - 1; i > limit * 0.5; i--) {
+      if (/\s/.test(win[i])) { cut = i; sep = win[i] === "\n" ? "\n" : " "; break; }
+    }
+    if (cut < 0) for (let i = win.length - 1; i > limit * 0.5; i--) {
+      if (/[.!?…。！？]/.test(win[i])) { cut = i + 1; break; }
+    }
+    if (cut < 0) { cut = limit;
+      const code = rest.charCodeAt(cut - 1);
+      if (code >= 0xD800 && code <= 0xDBFF) cut--; }  // never split a surrogate pair
+    out.push({ text: rest.slice(0, cut), sep });
+    rest = rest.slice(cut + (sep ? 1 : 0)).replace(/^[ \t]+/, m => { if (!sep) sep = " "; return ""; });
+    if (sep && out.length) out[out.length - 1].sep = sep;
+  }
+  if (rest) out.push({ text: rest, sep: "" });
+  return out.length ? out : [{ text: "", sep: "" }];
+}
+async function googleOne(text, lang) {
   const url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=" + encodeURIComponent(GT_CODES[lang] || lang) + "&dt=t&q=" + encodeURIComponent(text);
   const r = await fetch(url);
   if (!r.ok) throw new Error("Google Translate " + r.status + (r.status === 429 ? " (rate limit — wait a bit or use AI translate)" : ""));
@@ -1399,57 +1516,108 @@ async function googleTranslate(text, lang) {
   if (!out) throw new Error("Google Translate returned an empty answer. Try again or use AI translate.");
   return out;
 }
+// The text travels in the URL: keep every request short (Cyrillic/CJK encode ~6x), chunking on
+// whitespace / sentence ends where possible, hard-splitting only when there is no break.
+async function googleTranslate(text, lang) {
+  if (encodeURIComponent(text).length <= 1800) return googleOne(text, lang);
+  const chunks = []; let rest = String(text);
+  while (rest) {
+    let enc = 0, i = 0;
+    while (i < rest.length) {
+      const ch = String.fromCodePoint(rest.codePointAt(i));
+      const w = encodeURIComponent(ch).length;
+      if (enc + w > 1500 && i > 0) break;
+      enc += w; i += ch.length;
+    }
+    if (i >= rest.length) { chunks.push({ text: rest, sep: "" }); break; }
+    const win = rest.slice(0, i); let cut = -1, sep = "";
+    for (let j = win.length - 1; j > i * 0.5; j--) if (/\s/.test(win[j])) { cut = j; sep = win[j] === "\n" ? "\n" : " "; break; }
+    if (cut < 0) for (let j = win.length - 1; j > i * 0.5; j--) if (/[.!?…。！？]/.test(win[j])) { cut = j + 1; break; }
+    if (cut < 0) cut = i;
+    chunks.push({ text: rest.slice(0, cut), sep });
+    rest = rest.slice(cut + (sep ? 1 : 0));
+  }
+  const parts = [];
+  for (const c of chunks) parts.push((await googleOne(c.text, lang)) + c.sep);
+  return parts.join("").trim();
+}
 const AI_SYSTEM = "You fix speech-recognition transcripts. Correct recognition errors, misheard words, names, terms, capitalization and punctuation. Keep the original language, meaning, wording and order. Do not summarize, translate, explain or add anything. Output only the corrected text.";
 const translateSystem = lang => `You translate subtitle lines into ${lang}. Translate faithfully and naturally, keep names and terms correct, keep each line short enough for subtitles. Do not summarize, explain or add anything. Output only the translation.`;
 const translateCheckSystem = lang => `You translate speech-recognition subtitle lines into ${lang} and check them at the same time. First silently fix recognition errors, misheard words, names and terms in the original, then translate faithfully and naturally into ${lang} with correct punctuation. Keep each line short enough for subtitles. Do not summarize, explain or add anything. Output only the checked translation.`;
 let pendingCues = null, pendingPlain = "", pendingKind = "";
 
 async function runAi(kind) {
-  const cues = buildCues(), plain = transcriptText();
-  if (!cues.length && !plain) return status("Nothing yet — record or upload audio first.");
+  syncEditedCues();
+  const cues = currentCues(), plain = transcriptText();
+  const hasCues = cues.some(c => c.text.trim());
+  if (!hasCues && !plain) return status("Nothing yet — record or upload audio first.");
   const lang = targetName(), langCode = targetCode();
   const isTranslate = kind !== "check";
   const system = kind === "translate" ? translateSystem(lang) : kind === "translate-check" ? translateCheckSystem(lang) : AI_SYSTEM;
   const label = kind === "google" ? `Google translating to ${lang}` : kind === "translate" ? `Translating to ${lang}` : kind === "translate-check" ? `Translating + checking (${lang})` : "AI check";
   const btns = [$("aicheck"), $("aicheck2"), $("translate"), $("translatecheck"), $("googletranslate"), $("googletranslate2")].filter(Boolean); btns.forEach(b => b.disabled = true);
+  let missing = 0;
   try {
-    if (cues.length) {
-      pendingCues = cues.map((c, i) => cueText(c, i));
-      const B = kind === "google" ? 20 : 40;
-      for (let off = 0; off < cues.length; off += B) {
-        status(`${label}… cues ${off + 1}–${Math.min(off + B, cues.length)} of ${cues.length}${kind === "google" ? "" : " (" + provider().name.split(" —")[0] + ")"}`);
-        const batch = cues.slice(off, off + B);
-        const user = (isTranslate
-          ? `Translate${kind === "translate-check" ? " and check" : ""} each numbered subtitle line into ${lang}. Return exactly the same numbers, one translated line per number, nothing else:\n`
-          : "Correct each numbered subtitle line. Return exactly the same numbers, one corrected line per number, nothing else:\n") +
-          batch.map((c, i) => `${off + i + 1}. ${cueText(c, off + i)}`).join("\n");
+    if (hasCues) {
+      pendingCues = cues.map(c => c.text);
+      const fetchLines = async idxs => {
+        const lines = idxs.map(i => `${i + 1}. ${cues[i].text}`);
         const out = kind === "google"
-          ? await googleTranslate(batch.map((c, i) => `${off + i + 1}. ${cueText(c, off + i)}`).join("\n"), langCode)
-          : await aiCall(system, user);
-        let got = 0;
+          ? await googleTranslate(lines.join("\n"), langCode)
+          : await aiCall(system, (isTranslate
+              ? `Translate${kind === "translate-check" ? " and check" : ""} each numbered subtitle line into ${lang}. Return exactly the same numbers, one translated line per number, nothing else:\n`
+              : "Correct each numbered subtitle line. Return exactly the same numbers, one corrected line per number, nothing else:\n") + lines.join("\n"));
+        const got = new Map();
         for (const line of out.split("\n")) {
           const m = line.match(/^\s*(\d+)[.)]\s*(.+)$/);
-          if (m) { const idx = +m[1] - 1; if (idx >= off && idx < off + B && m[2].trim()) { pendingCues[idx] = m[2].trim(); got++; } }
+          if (m && idxs.includes(+m[1] - 1) && m[2].trim()) got.set(+m[1] - 1, m[2].trim());
         }
-        if (!got) throw new Error("The model did not return numbered lines. Try again or pick another free provider.");
+        return got;
+      };
+      let off = 0;
+      while (off < cues.length) {
+        let end = off;
+        if (kind === "google") {  // keep the URL short: batch by encoded length, not just count
+          let enc = 0;
+          while (end < cues.length && end - off < 20) {
+            const w = encodeURIComponent(`${end + 1}. ${cues[end].text}\n`).length;
+            if (end > off && enc + w > 1400) break;
+            enc += w; end++;
+          }
+        } else end = Math.min(off + 40, cues.length);
+        status(`${label}… cues ${off + 1}–${end} of ${cues.length}${kind === "google" ? "" : " (" + provider().name.split(" —")[0] + ")"}`);
+        const idxs = Array.from({ length: end - off }, (_, k) => off + k).filter(i => cues[i].text.trim());
+        let got = await fetchLines(idxs);
+        let miss = idxs.filter(i => !got.has(i));
+        if (miss.length) {  // partial answer: ask once more for just the missing lines
+          const retry = await fetchLines(miss).catch(() => new Map());
+          for (const [i, t] of retry) got.set(i, t);
+          miss = idxs.filter(i => !got.has(i));
+        }
+        if (!got.size && idxs.length) throw new Error("The model did not return numbered lines. Try again or pick another free provider.");
+        for (const [i, t] of got) pendingCues[i] = t;
+        missing += miss.length;  // still missing: original line kept, warned below
+        off = end;
       }
-      pendingPlain = pendingCues.join(" ");
+      pendingPlain = pendingCues.filter(Boolean).join(" ");
     } else {
       pendingCues = null; pendingPlain = "";
-      const chunks = plain.match(/[\s\S]{1,3500}(?=\s|$)/g) || [plain];
+      const chunks = splitText(plain, 3500);
       for (let i = 0; i < chunks.length; i++) {
         status(`${label}… part ${i + 1} of ${chunks.length}`);
-        pendingPlain += (pendingPlain ? "\n\n" : "") + (kind === "google" ? await googleTranslate(chunks[i], langCode) : await aiCall(system, chunks[i]));
+        pendingPlain += (kind === "google" ? await googleTranslate(chunks[i].text, langCode) : await aiCall(system, chunks[i].text)) + chunks[i].sep;
       }
+      pendingPlain = pendingPlain.trim();
     }
     pendingKind = kind;
     const box = $("corrected"); box.textContent = pendingPlain; updateCounts();
     $("replace").disabled = false;
     $("translated-srt").disabled = !(isTranslate && pendingCues);
     $("translated-txt").disabled = !isTranslate;
-    status(isTranslate
+    const warn = missing ? ` Warning: ${missing} line${missing > 1 ? "s were" : " was"} not returned and kept the original text.` : "";
+    status((isTranslate
       ? `Translation ready. Review below, download the translated SRT, or Use result — then AI check can run on it.`
-      : "AI check done. Review below, then Use result to replace text and subtitles.");
+      : "AI check done. Review below, then Use result to replace text and subtitles.") + warn);
   } catch (err) { status(label + " failed: " + esc(err.message)); if (/API key/.test(err.message)) $("ai").open = true; }
   btns.forEach(b => b.disabled = false);
 }
@@ -1459,8 +1627,11 @@ $("translate").onclick = () => runAi("translate");
 $("translatecheck").onclick = () => runAi("translate-check");
 $("googletranslate").onclick = () => runAi("google"); $("googletranslate2").onclick = () => runAi("google");
 $("replace").onclick = () => {
-  if (pendingCues) { cueOverride = pendingCues; correctedPlain = ""; }
+  if (pendingCues) { cueOverride = pendingCues.slice(); correctedPlain = ""; }
   else correctedPlain = pendingPlain;
+  pendingCues = null; pendingKind = "applied";  // exports must not treat it as a pending translation
+  $("replace").disabled = true;
+  ["translated-srt", "translated-txt"].forEach(id => { const b = $(id); if (b) b.disabled = true; });
   $("out").textContent = transcriptText();
   status("Result applied. TXT, SRT and VTT now use it.");
 };
@@ -1496,7 +1667,7 @@ function scheduleAutoTranslate(){
     if(!t||autoBusy||recording)return;
     const src=auto()?lastLang():base(theLang());
     if(src!==targetCode() && lsGet("tinyasr.autotranslate")!=="1")return;
-    if(src===targetCode()){pendingPlain=t;pendingCues=null;$("corrected").textContent=t;updateCounts();return;}
+    if(src===targetCode()){pendingPlain=t;pendingCues=null;pendingKind="same";$("corrected").textContent=t;updateCounts();return;}
     autoBusy=true; try{await runAi("google");}finally{autoBusy=false;updateCounts();}
   },700);
 }
@@ -1517,7 +1688,7 @@ $("out").addEventListener("input",()=>{
   clearTimeout(editTimer);
   editTimer=setTimeout(()=>{
     const t=$("out").innerText.replace(/Record, type, or drop an audio \/ video file here\./,"").trim();
-    correctedPlain=t; cueOverride=null; updateCounts(); scheduleAutoTranslate();
+    correctedPlain=t; cueOverride=distributeEdited(t); updateCounts(); scheduleAutoTranslate();
   },500);
 });
 $("swap").onclick=()=>{
@@ -1527,7 +1698,7 @@ $("swap").onclick=()=>{
   const right=pendingPlain;
   pickLang(mi,code(MODELS[mi].file,tgt));
   $("targetlang").value=src; lsSet("tinyasr.target",src); syncTargetChips();
-  if(right){correctedPlain=right;cueOverride=null;$("out").textContent=right;pendingPlain="";$("corrected").innerHTML='<span class="empty">Translation appears here.</span>';}
+  if(right){correctedPlain=right;cueOverride=null;$("out").textContent=right;pendingPlain="";pendingCues=null;pendingKind="";$("corrected").innerHTML='<span class="empty">Translation appears here.</span>';}
   updateCounts(); scheduleAutoTranslate();
 };
 const _show=show; show=function(){_show();updateCounts();};

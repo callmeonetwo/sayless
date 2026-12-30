@@ -1,0 +1,19 @@
+SayLess
+Copyright 2026 callmeonetwo
+
+SayLess is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+SayLess is built on tinyasr by dkaraush
+(https://github.com/dkaraush/tinyasr), licensed under the Apache License,
+Version 2.0. The tinyasr WebAssembly engine, speech models, tinylid language
+identification and tinypar paragraph model are loaded from that project at a
+pinned commit; they are not redistributed in this repository.
+
+Changes from tinyasr's web demo: the SayLess interface and branding,
+translator panels, subtitle export formats (SRT/VTT/ASS/SBV/TTML/bilingual,
+TXT/DOCX/PDF/MD/JSON/CSV), Google/AI translation and AI check with the
+user's own key, donation and information pages, SEO metadata, and the
+security headers in vercel.json.
+
+Voice activity detection uses Silero VAD (https://github.com/snakers4/silero-vad),
+licensed under the MIT License.

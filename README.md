@@ -40,6 +40,11 @@ Built by [callmeonetwo](https://github.com/callmeonetwo) on
 licensed under the Apache License 2.0. Voice activity detection uses
 [Silero VAD](https://github.com/snakers4/silero-vad) (MIT).
 
+## License
+
+Apache License 2.0 — see [LICENSE](LICENSE) and [NOTICE](NOTICE) for
+attribution and the changes made from tinyasr's web demo.
+
 ## Support
 
 SayLess is free. Donations welcome:
