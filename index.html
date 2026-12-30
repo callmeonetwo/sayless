@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SayLess — Say less. Get text.</title>
-<meta name="description" content="Free speech to text in your browser. Record or upload audio, get text and SRT/VTT subtitles. Audio stays on your device. Translate and AI check with your own free API key.">
+<title>SayLess — Free Speech to Text &amp; SRT Subtitles in Browser, No Upload</title>
+<meta name="description" content="Free speech to text online: record or upload audio or video, get a transcript and SRT/VTT subtitles in 74 languages. No account, no upload — audio stays on your device. Translate subtitles free.">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;border-radius:0!important;box-shadow:none!important}
 body{margin:0;background:#fff;color:#000;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -114,12 +114,43 @@ label.file svg.ic{width:30px;height:30px}
 #searchtoggle svg{width:24px;height:24px}
 @media(max-width:760px){.ic{width:26px;height:26px}.ic-sm{width:22px;height:22px}label.file svg.ic{width:28px;height:28px}#mic,#googletranslate,#aicheck{gap:9px}}
 @media(max-width:760px){.panels{grid-template-columns:1fr}.panel{width:100%}#swap{justify-self:center;width:52px;height:44px;border:1px solid #000;border-top:0;border-bottom:0}#swap span{transform:rotate(90deg)}#out,#corrected{min-height:180px}.actions{grid-template-columns:1fr 1fr 1fr}.chips{grid-template-columns:1fr 1fr 1fr 1fr}}
+
+.subrow{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.sharebtn{min-height:40px;padding:0 16px;border:1px solid #000;background:#fff;color:#000;font-size:14px;font-weight:700;cursor:pointer;flex:none}
+.sharebtn:active{background:#000;color:#fff}
+.example{margin-top:14px;border:1px solid #000;padding:0 16px}
+.example summary{cursor:pointer;font-weight:700;font-size:15px;padding:12px 0}
+.example pre{white-space:pre-wrap;font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;border-top:1px solid #000;margin:0;padding:12px 0 16px}
+.modelnote{grid-column:1/-1;color:#555;font-size:13px;line-height:1.4}
+.cta{border:2px solid #000;padding:16px;margin-top:20px}
+.cta h2{font-size:18px;margin:0 0 6px}
+.cta p{margin:0;color:#222}
+.cta .prices{margin-top:8px;font-weight:700}
+.cta .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.btnlink{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border:1px solid #000;background:#fff;color:#000;font-weight:700;text-decoration:none;cursor:pointer;font-size:15px}
+.btnlink.black{background:#000;color:#fff}
+#afterdl{border:1px solid #000;padding:14px 16px;margin-top:12px}
+#afterdl p{margin:0;font-weight:700}
+#afterdl .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+@media(max-width:760px){.cta .row .btnlink,#afterdl .row .btnlink{flex:1}}
 </style>
-<!--sayless-seo--><link rel="canonical" href="https://sayless.run/"><meta name="robots" content="index,follow"><meta property="og:type" content="website"><meta property="og:site_name" content="SayLess"><meta property="og:title" content="SayLess — Say less. Get text."><meta property="og:description" content="Free speech to text in your browser. Record or upload audio, get text and SRT/VTT subtitles. Audio stays on your device. Translate and AI check with your own free API key."><meta property="og:url" content="https://sayless.run/"><meta property="og:image" content="https://sayless.run/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="SayLess — Say less. Get text."><meta name="twitter:description" content="Free speech to text in your browser. Record or upload audio, get text and SRT/VTT subtitles. Audio stays on your device. Translate and AI check with your own free API key."><meta name="twitter:image" content="https://sayless.run/og.png"><link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script><script defer src="/_vercel/insights/script.js"></script><!--/sayless-seo--></head>
+<!--sayless-seo--><link rel="canonical" href="https://sayless.run/"><meta name="robots" content="index,follow"><meta property="og:type" content="website"><meta property="og:site_name" content="SayLess"><meta property="og:title" content="SayLess — Free Speech to Text &amp; SRT Subtitles in Browser, No Upload"><meta property="og:description" content="Free speech to text online: record or upload audio or video, get a transcript and SRT/VTT subtitles in 74 languages. No account, no upload — audio stays on your device. Translate subtitles free."><meta property="og:url" content="https://sayless.run/"><meta property="og:image" content="https://sayless.run/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="SayLess — Free Speech to Text &amp; SRT Subtitles in Browser, No Upload"><meta name="twitter:description" content="Free speech to text online: record or upload audio or video, get a transcript and SRT/VTT subtitles in 74 languages. No account, no upload — audio stays on your device. Translate subtitles free."><meta name="twitter:image" content="https://sayless.run/og.png"><link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script><script defer src="/_vercel/insights/script.js"></script><!--/sayless-seo--><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"SayLess","url":"https://sayless.run/","applicationCategory":"MultimediaApplication","operatingSystem":"Any (web browser)","browserRequirements":"Requires JavaScript and WebAssembly","description":"Free speech to text and SRT/VTT subtitle generator that runs in the browser. Audio is not uploaded. 74 languages, subtitle translation, TXT/DOCX/PDF export.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"callmeonetwo","url":"https://t.me/callmeonetwo"},"featureList":["Offline speech recognition in browser","SRT, VTT, ASS, SBV, TTML subtitles","74 languages with auto-detection","Subtitle translation","TXT, DOCX, PDF, MD, JSON, CSV export"]}</script></head>
 <body>
 <main>
   <h1>SayLess</h1>
-  <div class="sub">Speech to text in your browser. Audio stays on your device.</div>
+  <div class="subrow"><div class="sub">Free speech to text &amp; SRT subtitles. Audio stays on your device — no upload, no account.</div><button class="sharebtn" type="button">Share</button></div>
+  <details class="example"><summary>See example result</summary><pre>Transcript
+Welcome back. Today we look at how a lecture becomes clean subtitles in under a minute, without uploading the file anywhere.
+
+SRT subtitles
+1
+00:00:00,120 --&gt; 00:00:03,840
+Welcome back. Today we look at how a lecture
+becomes clean subtitles in under a minute,
+
+2
+00:00:03,960 --&gt; 00:00:05,720
+without uploading the file anywhere.</pre></details>
   <div class="panels">
     <section class="panel" aria-label="Source">
       <div class="phead"><select id="langall" aria-label="Source language"></select><button id="searchtoggle" type="button" title="Search language" aria-label="Search language" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></button></div>
@@ -134,7 +165,7 @@ label.file svg.ic{width:30px;height:30px}
       <div class="pfoot">
         <button id="mic" disabled><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><rect x="9" y="2" width="6" height="12" fill="currentColor" stroke="none"/><path d="M5 10v2a7 7 0 0 0 14 0v-2"/><path d="M12 19v3"/><path d="M7 22h10"/></svg><span>Record</span></button>
         <label class="file off" id="filebtn" title="Upload an audio or video file" aria-label="Upload an audio or video file"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M12 9V2"/><path d="m7 6 5-5 5 5"/><rect x="3" y="11" width="18" height="11"/><path d="m10 14 6 2.5-6 2.5z" fill="currentColor" stroke="none"/></svg><span class="upload-label">Upload audio / video</span><input type="file" id="file" accept="audio/*,video/*" disabled></label>
-        <div class="footrow"><button id="copy"><svg class="ic ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><rect x="8" y="8" width="13" height="13"/><path d="M16 8V3H3v13h5"/></svg><span>Copy</span></button><button id="clear" disabled><svg class="ic ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M3 6h18"/><path d="M9 6V3h6v3"/><path d="M5 6l1 15h12l1-15"/><path d="M10 10v7M14 10v7"/></svg><span>Clear</span></button><span class="count" id="count-left">0</span></div>
+        <div class="footrow"><button id="copy"><svg class="ic ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><rect x="8" y="8" width="13" height="13"/><path d="M16 8V3H3v13h5"/></svg><span>Copy</span></button><button id="clear" disabled><svg class="ic ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M3 6h18"/><path d="M9 6V3h6v3"/><path d="M5 6l1 15h12l1-15"/><path d="M10 10v7M14 10v7"/></svg><span>Clear</span></button><span class="count" id="count-left">0</span></div><div class="modelnote">First use downloads a ~30 MB speech model, then it is cached. Recording starts immediately.</div>
       </div>
     </section>
     <button id="swap" title="Swap languages" aria-label="Swap languages"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M3 7h14"/><path d="m13 3 4 4-4 4"/><path d="M21 17H7"/><path d="m11 13-4 4 4 4"/></svg></span></button>
@@ -178,6 +209,16 @@ label.file svg.ic{width:30px;height:30px}
     <button id="replace" disabled>Use result</button>
     <button id="translated-srt" disabled>Translated SRT</button>
     <button id="translated-txt" disabled>Translated TXT</button>
+  </div>
+  <section class="cta" aria-label="Order transcription cleanup">
+    <h2>Need it cleaned, translated or bulk?</h2>
+    <p>Lectures, courses, interviews and videos — cleaned by hand, names and terms checked, same day for most files. <strong>First minute free</strong> so you can check quality before ordering.</p>
+    <p class="prices">$15 up to 30 min &middot; $45 up to 2 hours &middot; $99 up to 5 hours + translation</p>
+    <div class="row"><a class="btnlink black" href="https://t.me/callmeonetwo">Order in Telegram</a><a class="btnlink" href="donate.html">Donate</a><button class="btnlink sharebtn" type="button">Share SayLess</button></div>
+  </section>
+  <div id="afterdl" hidden>
+    <p>Saved. Worked in your language?</p>
+    <div class="row"><a class="btnlink black" href="donate.html">Donate</a><button class="btnlink sharebtn" type="button">Share SayLess</button><a class="btnlink" href="https://t.me/callmeonetwo">Tell me</a></div>
   </div>
   <details id="ai">
     <summary>AI settings</summary>
@@ -1157,7 +1198,9 @@ const ts = (t, sep) => {
 };
 const makeSrt = texts => buildCues().map((c, i) => `${i + 1}\n${ts(c.start, ",")} --> ${ts(c.end, ",")}\n${wrap42((texts && texts[i]) || cueText(c, i))}`).join("\n\n") + "\n";
 const makeVtt = texts => "WEBVTT\n\n" + buildCues().map((c, i) => `${ts(c.start, ".")} --> ${ts(c.end, ".")}\n${wrap42((texts && texts[i]) || cueText(c, i))}`).join("\n\n") + "\n";
+function showAfterDl() { const e = $("afterdl"); if (e) e.hidden = false; }
 function saveFile(name, text, type) {
+  showAfterDl();
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
@@ -1235,7 +1278,7 @@ function printPdf() {
   const paras = t => t.split(/\n{2,}/).map(p => `<p>${escXml(p)}</p>`).join("");
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>transcript</title><style>body{font:16px/1.6 Georgia,serif;max-width:700px;margin:40px auto;padding:0 20px;color:#000}h1{font-size:24px}</style></head><body><h1>Transcript</h1>${paras(transcriptText())}${pendingPlain ? `<h1>Translation</h1>${paras(pendingPlain)}` : ""}<script>onload=()=>print()<\/script></body></html>`);
   w.document.close();
-  status("Print dialog opened — choose Save as PDF.");
+  showAfterDl(); status("Print dialog opened — choose Save as PDF.");
 }
 const EXPORTS = {
   txt: () => ["transcript.txt", transcriptText(), "text/plain;charset=utf-8"],
@@ -1485,6 +1528,11 @@ $("swap").onclick=()=>{
 };
 const _show=show; show=function(){_show();updateCounts();};
 updateCounts();
+document.querySelectorAll(".sharebtn").forEach(b => b.onclick = async () => {
+  const data = { title: "SayLess", text: "Free speech to text and SRT subtitles in your browser. Audio never gets uploaded.", url: "https://sayless.run/" };
+  try { if (navigator.share) await navigator.share(data); else { await navigator.clipboard.writeText(data.url); status("Link copied: sayless.run"); } }
+  catch { /* user cancelled share */ }
+});
 boot().catch(err => status("Failed to start: " + esc(err.message)));
 </script>
 </body>
