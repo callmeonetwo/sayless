@@ -66,24 +66,35 @@ button:focus-visible,label.file:focus-within{outline:2px solid #000;outline-offs
 #langsearch,#langall{width:100%;min-height:46px;padding:0 10px;border:1px solid #000;font-size:15px;background:#fff;color:#000}
 .note{color:#555;font-size:13px;margin-top:8px}
 
-.panels{display:grid;grid-template-columns:1fr 48px 1fr;gap:0;align-items:start;margin-top:20px}
-.panel{border:1px solid #000;min-width:0;background:#fff}
-.phead{display:flex;align-items:center;border-bottom:1px solid #000;min-height:52px}
-.phead select{flex:1;min-width:0;height:52px;border:0;padding:0 12px;font-size:16px;font-weight:700;background:#fff;color:#000}
-.phead .plabel{padding:0 12px;font-size:13px;color:#555;white-space:nowrap}
-#swap{width:48px;height:52px;border:1px solid #000;border-left:0;border-right:0;background:#fff;color:#000;font-size:20px;cursor:pointer}
+.panels{display:grid;grid-template-columns:minmax(0,1fr) 52px minmax(0,1fr);gap:0;align-items:stretch;margin-top:20px}
+.panel{border:1px solid #000;min-width:0;background:#fff;display:flex;flex-direction:column;position:relative}
+.phead{display:flex;align-items:stretch;border-bottom:1px solid #000;height:52px;flex:none}
+.phead select{flex:1;min-width:0;height:51px;border:0;padding:0 12px;font-size:16px;font-weight:700;background:#fff;color:#000}
+#searchtoggle{width:52px;flex:none;border:0;border-left:1px solid #000;background:#fff;color:#000;font-size:20px;cursor:pointer}
+#searchtoggle:active,#searchtoggle[aria-expanded="true"]{background:#000;color:#fff}
+#swap{align-self:center;justify-self:stretch;width:52px;height:52px;border:1px solid #000;border-left:0;border-right:0;background:#fff;color:#000;font-size:20px;cursor:pointer;padding:0}
 #swap:active{background:#000;color:#fff}
-.pfoot{display:flex;align-items:center;gap:8px;border-top:1px solid #000;padding:8px;flex-wrap:wrap}
-.pfoot button{min-height:40px;padding:0 12px;border:1px solid #000;background:#fff;color:#000;cursor:pointer;font-size:14px}
-.pfoot button:active{background:#000;color:#fff}
+#swap span{display:inline-block}
+.chips{margin:0;padding:8px;border-bottom:1px solid #000;flex:none}
+.chip,.tchip{min-height:38px;font-size:14px}
+.tchip{font-weight:600;border:1px solid #000;background:#fff;color:#000;cursor:pointer}
+.tchip.active{background:#000;color:#fff}
+#out,#corrected{flex:1;min-height:240px}
+.pfoot{margin-top:auto;border-top:1px solid #000;padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:none}
+.pfoot>button,.pfoot>label.file{min-height:64px;margin:0}
+.pfoot .footrow{grid-column:1/-1;display:flex;align-items:center;gap:8px;min-height:40px}
+.pfoot .footrow button{min-height:40px;padding:0 14px;border:1px solid #000;background:#fff;color:#000;cursor:pointer;font-size:14px}
+.pfoot .footrow button:active{background:#000;color:#fff}
+#googletranslate{min-height:64px;border:1px solid #000;background:#000;color:#fff;font-size:16px;font-weight:700;cursor:pointer}
+#aicheck{min-height:64px;border:1px solid #000;background:#fff;color:#000;font-size:16px;font-weight:600;cursor:pointer}
 .count{margin-left:auto;color:#777;font-size:13px;font-variant-numeric:tabular-nums}
-#mic{flex:1;min-width:150px}
-label.file{flex:1;min-width:150px;margin-top:0;min-height:52px}
-#langsearch{border:0;border-bottom:1px solid #000}
-.chips{margin:8px}
+#mic{min-width:0;min-height:64px}
+label.file{min-width:0}
+#langsearch{display:none;position:absolute;top:52px;left:0;right:0;z-index:5;border:0;border-bottom:1px solid #000;min-height:48px}
+#langsearch.open{display:block}
 .actions{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:8px}
 .actions button{min-height:46px;border:1px solid #000;background:#fff;color:#000;cursor:pointer}
-@media(max-width:760px){.panels{grid-template-columns:1fr}.panel{width:100%}#swap{width:100%;height:44px;border:1px solid #000;border-top:0;border-bottom:0;transform:rotate(90deg)}#swap:active{transform:rotate(90deg)}.actions{grid-template-columns:1fr 1fr 1fr}.chips{grid-template-columns:1fr 1fr 1fr 1fr}}
+@media(max-width:760px){.panels{grid-template-columns:1fr}.panel{width:100%}#swap{justify-self:center;width:52px;height:44px;border:1px solid #000;border-top:0;border-bottom:0}#swap span{transform:rotate(90deg)}#out,#corrected{min-height:180px}.actions{grid-template-columns:1fr 1fr 1fr}.chips{grid-template-columns:1fr 1fr 1fr 1fr}}
 </style>
 <!--sayless-seo--><link rel="canonical" href="https://sayless.run/"><meta name="robots" content="index,follow"><meta property="og:type" content="website"><meta property="og:site_name" content="SayLess"><meta property="og:title" content="SayLess — Say less. Get text."><meta property="og:description" content="Free speech to text in your browser. Record or upload audio, get text and SRT/VTT subtitles. Audio stays on your device. Translate and AI check with your own free API key."><meta property="og:url" content="https://sayless.run/"><meta property="og:image" content="https://sayless.run/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="SayLess — Say less. Get text."><meta name="twitter:description" content="Free speech to text in your browser. Record or upload audio, get text and SRT/VTT subtitles. Audio stays on your device. Translate and AI check with your own free API key."><meta name="twitter:image" content="https://sayless.run/og.png"><link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script><script defer src="/_vercel/insights/script.js"></script><!--/sayless-seo--></head>
 <body>
@@ -92,7 +103,7 @@ label.file{flex:1;min-width:150px;margin-top:0;min-height:52px}
   <div class="sub">Speech to text in your browser. Audio stays on your device.</div>
   <div class="panels">
     <section class="panel" aria-label="Source">
-      <div class="phead"><select id="langall" aria-label="Source language"></select></div>
+      <div class="phead"><select id="langall" aria-label="Source language"></select><button id="searchtoggle" type="button" title="Search language" aria-label="Search language" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></button></div>
       <input id="langsearch" type="search" placeholder="Search source language" aria-label="Search languages">
       <div class="chips">
         <button class="chip active" data-lang="auto" data-model="auto" disabled>Auto</button>
@@ -104,14 +115,24 @@ label.file{flex:1;min-width:150px;margin-top:0;min-height:52px}
       <div class="pfoot">
         <button id="mic" disabled>Record</button>
         <label class="file off" id="filebtn">Upload<input type="file" id="file" accept="audio/*,video/*" disabled></label>
+        <div class="footrow"><button id="copy">Copy</button><button id="clear" disabled>Clear</button><span class="count" id="count-left">0</span></div>
       </div>
-      <div class="pfoot"><button id="copy">Copy</button><button id="clear" disabled>Clear</button><span class="count" id="count-left">0</span></div>
     </section>
-    <button id="swap" title="Swap languages" aria-label="Swap languages">⇄</button>
+    <button id="swap" title="Swap languages" aria-label="Swap languages"><span>⇄</span></button>
     <section class="panel" aria-label="Translation">
       <div class="phead"><select id="targetlang" aria-label="Target language"></select></div>
+      <div class="chips">
+        <button class="tchip" data-target="ru">Русский</button>
+        <button class="tchip" data-target="en">English</button>
+        <button class="tchip" data-target="de">Deutsch</button>
+        <button class="tchip" data-target="uk">Українська</button>
+      </div>
       <div id="corrected"><span class="empty">Translation appears here.</span></div>
-      <div class="pfoot"><button id="copy-right">Copy</button><button id="googletranslate">Translate</button><button id="aicheck">AI check</button><span class="count" id="count-right">0</span></div>
+      <div class="pfoot">
+        <button id="googletranslate">Translate</button>
+        <button id="aicheck">AI check</button>
+        <div class="footrow"><button id="copy-right">Copy</button><span class="count" id="count-right">0</span></div>
+      </div>
     </section>
   </div>
   <div class="note" id="langnote"></div>
@@ -1282,7 +1303,11 @@ function scheduleAutoTranslate(){
     autoBusy=true; try{await runAi("google");}finally{autoBusy=false;updateCounts();}
   },700);
 }
-$("targetlang").addEventListener("change",()=>{lsSet("tinyasr.target",targetCode());scheduleAutoTranslate();});
+function syncTargetChips(){document.querySelectorAll(".tchip").forEach(x=>x.classList.toggle("active",x.dataset.target===targetCode()));}
+syncTargetChips();
+document.querySelectorAll(".tchip").forEach(x=>x.onclick=()=>{$("targetlang").value=x.dataset.target;$("targetlang").dispatchEvent(new Event("change"));});
+$("targetlang").addEventListener("change",()=>{lsSet("tinyasr.target",targetCode());syncTargetChips();scheduleAutoTranslate();});
+$("searchtoggle").onclick=()=>{const s=$("langsearch"),open=s.classList.toggle("open");$("searchtoggle").setAttribute("aria-expanded",open);if(open)s.focus();};
 $("copy-right").onclick=async()=>{if(!pendingPlain)return status("Nothing to copy yet.");try{await navigator.clipboard.writeText(pendingPlain);status("Translation copied.");}catch{status("Copy was blocked by the browser.");}};
 let editTimer=null;
 $("out").addEventListener("focus",()=>{if(!transcriptText())$("out").innerHTML="";});
@@ -1301,7 +1326,7 @@ $("swap").onclick=()=>{
   if(mi===undefined)return status("No speech model for "+langName(tgt)+" yet.");
   const right=pendingPlain;
   pickLang(mi,code(MODELS[mi].file,tgt));
-  $("targetlang").value=src; lsSet("tinyasr.target",src);
+  $("targetlang").value=src; lsSet("tinyasr.target",src); syncTargetChips();
   if(right){correctedPlain=right;cueOverride=null;$("out").textContent=right;pendingPlain="";$("corrected").innerHTML='<span class="empty">Translation appears here.</span>';}
   updateCounts(); scheduleAutoTranslate();
 };
