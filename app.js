@@ -917,8 +917,8 @@ function printPdf() {
   const w = window.open("", "_blank");
   if (!w) return status("Popup blocked — allow popups for sayless.run, then press PDF again.");
   const paras = t => t.split(/\n{2,}/).map(p => `<p>${escXml(p)}</p>`).join("");
-  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>transcript</title><style>body{font:16px/1.6 Georgia,serif;max-width:700px;margin:40px auto;padding:0 20px;color:#000}h1{font-size:24px}</style></head><body><h1>Transcript</h1>${paras(transcriptText())}${pendingLabel() && pendingPlain ? `<h1>${pendingLabel()}</h1>${paras(pendingPlain)}` : ""}<script>onload=()=>print()<\/script></body></html>`);
-  w.document.close();
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>transcript</title><style>body{font:16px/1.6 Georgia,serif;max-width:700px;margin:40px auto;padding:0 20px;color:#000}h1{font-size:24px}</style></head><body><h1>Transcript</h1>${paras(transcriptText())}${pendingLabel() && pendingPlain ? `<h1>${pendingLabel()}</h1>${paras(pendingPlain)}` : ""}</body></html>`);
+  w.document.close(); w.focus(); setTimeout(() => { try { w.print(); } catch {} }, 50);
   showAfterDl(); status("Print dialog opened — choose Save as PDF.");
 }
 const EXPORTS = {
