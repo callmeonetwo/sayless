@@ -8,7 +8,7 @@
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;border-radius:0!important;box-shadow:none!important}
 body{margin:0;background:#fff;color:#000;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:640px;margin:0 auto;padding:24px 16px 48px}
+main{max-width:1120px;margin:0 auto;padding:24px 16px 48px}
 h1{font-size:28px;font-weight:700;letter-spacing:-.02em;margin:0 0 4px}
 a{color:#000;text-decoration:underline;text-underline-offset:3px}
 .sub{color:#555;font-size:15px;margin-bottom:4px}
@@ -43,12 +43,12 @@ label.file.off{color:#999;border-color:#999;pointer-events:none}
 #ai .lead{font-size:15px;margin-top:10px}
 footer{margin-top:48px;color:#555;font-size:14px}footer nav{display:flex;flex-wrap:wrap;gap:8px 18px;margin-bottom:12px}
 #privacy{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:2px solid #000;padding:14px 16px;z-index:10}
-#privacy .inner{max-width:640px;margin:0 auto;display:flex;gap:12px;align-items:center;justify-content:space-between}
+#privacy .inner{max-width:1120px;margin:0 auto;display:flex;gap:12px;align-items:center;justify-content:space-between}
 #privacy p{margin:0;font-size:14px}#privacy button{min-height:44px;padding:0 18px;border:1px solid #000;background:#000;color:#fff;font-weight:700;cursor:pointer;flex:none}
 #ai ol{margin:8px 0 0;padding-left:22px}#ai li{margin:6px 0}
 .warn{margin-top:12px;font-size:14px}
 #ai .note{color:#555;font-size:13px;margin-top:8px}
-#corrected{padding:16px 0;margin-top:8px;min-height:120px;max-height:50vh;overflow-y:auto;font-size:17px;line-height:1.6;white-space:pre-wrap}
+#corrected{padding:16px;min-height:220px;max-height:60vh;overflow-y:auto;font-size:18px;line-height:1.6;white-space:pre-wrap}
 #status{color:#555;font-size:14px;min-height:22px;margin:14px 0 8px}
 #player{width:100%;margin:8px 0;display:none;max-height:360px;background:#000}
 #dl{margin:8px 0;font-size:14px}
@@ -56,7 +56,7 @@ footer{margin-top:48px;color:#555;font-size:14px}footer nav{display:flex;flex-wr
 #dl progress::-webkit-progress-bar{background:#fff}
 #dl progress::-webkit-progress-value{background:#000}
 #dl progress::-moz-progress-bar{background:#000}
-#out{border:1px solid #000;border-radius:0;padding:16px;min-height:180px;box-sizing:border-box;max-height:60vh;overflow-y:auto;font-size:18px;line-height:1.6;white-space:pre-wrap}
+#out{padding:16px;min-height:220px;box-sizing:border-box;max-height:60vh;overflow-y:auto;font-size:18px;line-height:1.6;white-space:pre-wrap;outline:none}
 .tail{color:#777}
 .w.click{cursor:pointer}
 .w.now{background:#ddd}
@@ -65,49 +65,71 @@ progress{height:6px;vertical-align:middle}
 button:focus-visible,label.file:focus-within{outline:2px solid #000;outline-offset:2px}
 #langsearch,#langall{width:100%;min-height:46px;padding:0 10px;border:1px solid #000;font-size:15px;background:#fff;color:#000}
 .note{color:#555;font-size:13px;margin-top:8px}
+
+.panels{display:grid;grid-template-columns:1fr 48px 1fr;gap:0;align-items:start;margin-top:20px}
+.panel{border:1px solid #000;min-width:0;background:#fff}
+.phead{display:flex;align-items:center;border-bottom:1px solid #000;min-height:52px}
+.phead select{flex:1;min-width:0;height:52px;border:0;padding:0 12px;font-size:16px;font-weight:700;background:#fff;color:#000}
+.phead .plabel{padding:0 12px;font-size:13px;color:#555;white-space:nowrap}
+#swap{width:48px;height:52px;border:1px solid #000;border-left:0;border-right:0;background:#fff;color:#000;font-size:20px;cursor:pointer}
+#swap:active{background:#000;color:#fff}
+.pfoot{display:flex;align-items:center;gap:8px;border-top:1px solid #000;padding:8px;flex-wrap:wrap}
+.pfoot button{min-height:40px;padding:0 12px;border:1px solid #000;background:#fff;color:#000;cursor:pointer;font-size:14px}
+.pfoot button:active{background:#000;color:#fff}
+.count{margin-left:auto;color:#777;font-size:13px;font-variant-numeric:tabular-nums}
+#mic{flex:1;min-width:150px}
+label.file{flex:1;min-width:150px;margin-top:0;min-height:52px}
+#langsearch{border:0;border-bottom:1px solid #000}
+.chips{margin:8px}
+.actions{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:8px}
+.actions button{min-height:46px;border:1px solid #000;background:#fff;color:#000;cursor:pointer}
+@media(max-width:760px){.panels{grid-template-columns:1fr}.panel{width:100%}#swap{width:100%;height:44px;border:1px solid #000;border-top:0;border-bottom:0;transform:rotate(90deg)}#swap:active{transform:rotate(90deg)}.actions{grid-template-columns:1fr 1fr 1fr}.chips{grid-template-columns:1fr 1fr 1fr 1fr}}
 </style>
 <!--sayless-seo--><link rel="canonical" href="https://sayless.run/"><meta name="robots" content="index,follow"><meta property="og:type" content="website"><meta property="og:site_name" content="SayLess"><meta property="og:title" content="SayLess — Say less. Get text."><meta property="og:description" content="Free speech to text in your browser. Record or upload audio, get text and SRT/VTT subtitles. Audio stays on your device. Translate and AI check with your own free API key."><meta property="og:url" content="https://sayless.run/"><meta property="og:image" content="https://sayless.run/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="SayLess — Say less. Get text."><meta name="twitter:description" content="Free speech to text in your browser. Record or upload audio, get text and SRT/VTT subtitles. Audio stays on your device. Translate and AI check with your own free API key."><meta name="twitter:image" content="https://sayless.run/og.png"><link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script><script defer src="/_vercel/insights/script.js"></script><!--/sayless-seo--></head>
 <body>
 <main>
   <h1>SayLess</h1>
   <div class="sub">Speech to text in your browser. Audio stays on your device.</div>
-  <div class="step">Language</div>
-  <div class="chips">
-    <button class="chip active" data-lang="auto" data-model="auto" disabled>Auto</button>
-    <button class="chip" data-lang="ru" data-model="0" disabled>Русский</button>
-    <button class="chip" data-lang="en" data-model="0" disabled>English</button>
-    <button class="chip" data-lang="de" data-model="7" disabled>Deutsch</button>
+  <div class="panels">
+    <section class="panel" aria-label="Source">
+      <div class="phead"><select id="langall" aria-label="Source language"></select></div>
+      <input id="langsearch" type="search" placeholder="Search source language" aria-label="Search languages">
+      <div class="chips">
+        <button class="chip active" data-lang="auto" data-model="auto" disabled>Auto</button>
+        <button class="chip" data-lang="ru" data-model="0" disabled>Русский</button>
+        <button class="chip" data-lang="en" data-model="0" disabled>English</button>
+        <button class="chip" data-lang="de" data-model="7" disabled>Deutsch</button>
+      </div>
+      <div id="out" contenteditable="true" spellcheck="false" aria-label="Transcript text"><span class="empty">Record, upload, or type text here.</span></div>
+      <div class="pfoot">
+        <button id="mic" disabled>Record</button>
+        <label class="file off" id="filebtn">Upload<input type="file" id="file" accept="audio/*,video/*" disabled></label>
+      </div>
+      <div class="pfoot"><button id="copy">Copy</button><button id="clear" disabled>Clear</button><span class="count" id="count-left">0</span></div>
+    </section>
+    <button id="swap" title="Swap languages" aria-label="Swap languages">⇄</button>
+    <section class="panel" aria-label="Translation">
+      <div class="phead"><select id="targetlang" aria-label="Target language"></select></div>
+      <div id="corrected"><span class="empty">Translation appears here.</span></div>
+      <div class="pfoot"><button id="copy-right">Copy</button><button id="googletranslate">Translate</button><button id="aicheck">AI check</button><span class="count" id="count-right">0</span></div>
+    </section>
   </div>
-  <input id="langsearch" type="search" placeholder="All languages — search" aria-label="Search languages" style="margin-top:8px">
-  <select id="langall" aria-label="All languages" style="margin-top:8px"></select>
   <div class="note" id="langnote"></div>
-
-  <div class="step">Speak</div>
-  <div class="note">Live text while recording. Files get a full-context second pass. Paragraphs split automatically.</div>
-  <button id="mic" disabled>Record</button>
-  <label class="file off" id="filebtn">Upload audio or video<input type="file" id="file" accept="audio/*,video/*" disabled></label>
-
   <div id="vad" hidden><div id="vadfill"></div></div><div class="note" id="vadnote"></div>
   <div id="dl" hidden></div>
   <div id="status">Loading…</div>
   <video id="player" controls></video>
-
-  <div class="step">Text</div>
-  <div id="out"><span class="empty">Record or upload a file. Text appears here.</span></div>
-  <div class="small">
-    <button id="copy">Copy text</button>
+  <div class="actions">
     <button id="download">Download TXT</button>
-    <button id="clear" disabled>Clear text</button>
-  </div>
-  <div class="small">
     <button id="srt">Download SRT</button>
     <button id="vtt">Download VTT</button>
-    <button id="aicheck">AI check</button>
+    <button id="replace" disabled>Use result</button>
+    <button id="translated-srt" disabled>Translated SRT</button>
+    <button id="translated-txt" disabled>Translated TXT</button>
   </div>
-  <div class="step">Translate and check</div>
   <details id="ai">
     <summary>AI settings</summary>
-    <div class="lead">Google translation needs no key. For AI check and AI translation, add a free key from Gemini, Groq, OpenRouter or DeepSeek.</div>
+    <div class="lead">Google translation needs no key and runs automatically. For AI check and AI translation, add a free key from Gemini, Groq, OpenRouter or DeepSeek.</div>
     <div id="provider-steps"></div>
     <div class="warn">Your key stays in this browser and goes only to the provider you chose. Never share it.</div>
     <label for="provider">Provider</label>
@@ -116,19 +138,9 @@ button:focus-visible,label.file:focus-within{outline:2px solid #000;outline-offs
     <label for="aikey">API key</label>
     <input id="aikey" type="password" autocomplete="off" placeholder="Paste your API key">
     <div class="two"><button id="savekey">Save key</button><button id="clearkey">Remove key</button></div>
-    <label for="targetlang">Translate to</label>
-    <select id="targetlang">
-      <option value="Russian">Русский</option>
-      <option value="English">English</option>
-      <option value="German">Deutsch</option>
-      <option value="Ukrainian">Українська</option>
-    </select>
-    <div class="two"><button id="googletranslate">Translate with Google</button><button id="translate">Translate with AI</button></div>
-    <div class="two"><button id="translatecheck">Translate and check</button><button id="aicheck2">AI check</button></div>
-    <button id="replace" disabled style="width:100%">Use result</button>
-    <div class="two"><button id="translated-srt" disabled>Download SRT</button><button id="translated-txt" disabled>Download TXT</button></div>
+    <div class="two"><button id="translate">Translate with AI</button><button id="translatecheck">Translate and check</button></div>
+    <div class="two"><button id="aicheck2">AI check</button><button id="googletranslate2">Translate with Google</button></div>
     <div class="note">Free limits can run out. Wait, split a long file, or switch provider. Google translation uses a free unofficial endpoint and sends the transcript text to Google.</div>
-    <div id="corrected" hidden></div>
   </details>
 
   <footer><nav><a href="how-it-works.html">How it works</a><a href="contacts.html">Contacts</a><a href="privacy.html">Privacy policy</a><a href="cookies.html">Cookie policy</a><a href="faq.html">FAQ</a><a href="donate.html">Donate</a><a href="contacts.html#feedback">Feedback</a></nav>SayLess by callmeonetwo. Built on <a href="https://github.com/dkaraush/tinyasr">tinyasr</a>.</footer>
@@ -618,7 +630,7 @@ const frozenEl = document.createElement("span"), openEl = document.createElement
 tailEl.className = "tail";
 function show() {
   const out = $("out");
-  if (!frozen.length && !openW.length && !tail.length) { out.innerHTML = '<span class="empty">Record or upload a file. Text appears here.</span>'; return; }
+  if (!frozen.length && !openW.length && !tail.length) { out.innerHTML = '<span class="empty">Record, upload, or type text here.</span>'; return; }
   if (!out.contains(frozenEl)) { out.innerHTML = ""; out.append(frozenEl, openEl, tailEl); }
   openEl.innerHTML = (frozen.length && openW.length && !openW[0].join ? " " : "") + spans(openW);
   tailEl.innerHTML = tail.length ? ((frozen.length || openW.length) && !tail[0].join ? " " : "") + spans(tail) : "";
@@ -633,7 +645,7 @@ function newPara() { if (paras[paras.length - 1].length) { paras.push([]); paraS
 function clearText() {
   if (recording?.rec) recording.rec.cleared = true;
   paraSrc.forEach(u => u && u.startsWith("blob:") && u !== $("player").src && URL.revokeObjectURL(u));
-  paras = [[]]; paraSrc = [null]; openW = []; tail = []; cueOverride = null; correctedPlain = ""; const _c=$("corrected"); if(_c){_c.hidden=true;_c.textContent="";} const _r=$("replace"); if(_r)_r.disabled=true; ["translated-srt","translated-txt"].forEach(id=>{const b=$(id); if(b)b.disabled=true;}); if(typeof pendingCues!=="undefined"){pendingCues=null;pendingPlain="";pendingKind="";} renderFrozen(); show();
+  paras = [[]]; paraSrc = [null]; openW = []; tail = []; cueOverride = null; correctedPlain = ""; const _c=$("corrected"); if(_c){_c.innerHTML='<span class="empty">Translation appears here.</span>';} const _r=$("replace"); if(_r)_r.disabled=true; ["translated-srt","translated-txt"].forEach(id=>{const b=$(id); if(b)b.disabled=true;}); if(typeof pendingCues!=="undefined"){pendingCues=null;pendingPlain="";pendingKind="";} renderFrozen(); show();
 }
 
 let rtfHint = "";
@@ -662,8 +674,7 @@ function onWorker(ev) {
   } else if (m.type === "progress") {
     status(`Transcribing… <progress value="${m.done}" max="1"></progress> ${(100 * m.done).toFixed(0)}%`);
   } else if (m.type === "filedone") {
-    status("Done.");
-    busy(false);
+    status("Done."); busy(false); scheduleAutoTranslate();
   }
 }
 function busy(b) {
@@ -920,8 +931,7 @@ function stopMic() {
   closeMic(r);
   if (auto() && r.rec && !r.rec.cleared) finalCheck(r.rec);
   worker.postMessage({ type: "stop" });
-  micIdle(); busy(false);
-  status("Done.");
+  micIdle(); busy(false); status("Done."); setTimeout(scheduleAutoTranslate,600);
   // the recording becomes playable: click a word to hear it from there, words light up as it plays
   const pi = r.rec ? paras.indexOf(r.rec.para) : -1;
   if (recAudio.length && pi >= 0) {
@@ -1162,7 +1172,7 @@ async function aiCall(system, user, keyOverride) {
   return text;
 }
 
-const GT_CODES = { Russian: "ru", English: "en", German: "de", Ukrainian: "uk" };
+const GT_CODES = { "zh-Hans":"zh-CN", "zh-Hant":"zh-TW", yue:"yue" }; const targetCode=()=>$("targetlang").value; const targetName=()=>{try{return new Intl.DisplayNames(["en"],{type:"language"}).of(targetCode().split("-")[0])}catch{return targetCode()}};
 async function googleTranslate(text, lang) {
   const url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=" + GT_CODES[lang] + "&dt=t&q=" + encodeURIComponent(text);
   const r = await fetch(url);
@@ -1180,11 +1190,11 @@ let pendingCues = null, pendingPlain = "", pendingKind = "";
 async function runAi(kind) {
   const cues = buildCues(), plain = transcriptText();
   if (!cues.length && !plain) return status("Nothing yet — record or upload audio first.");
-  const lang = $("targetlang").value;
+  const lang = targetName(), langCode = targetCode();
   const isTranslate = kind !== "check";
   const system = kind === "translate" ? translateSystem(lang) : kind === "translate-check" ? translateCheckSystem(lang) : AI_SYSTEM;
   const label = kind === "google" ? `Google translating to ${lang}` : kind === "translate" ? `Translating to ${lang}` : kind === "translate-check" ? `Translating + checking (${lang})` : "AI check";
-  const btns = [$("aicheck"), $("aicheck2"), $("translate"), $("translatecheck"), $("googletranslate")]; btns.forEach(b => b.disabled = true);
+  const btns = [$("aicheck"), $("aicheck2"), $("translate"), $("translatecheck"), $("googletranslate"), $("googletranslate2")].filter(Boolean); btns.forEach(b => b.disabled = true);
   try {
     if (cues.length) {
       pendingCues = cues.map((c, i) => cueText(c, i));
@@ -1197,7 +1207,7 @@ async function runAi(kind) {
           : "Correct each numbered subtitle line. Return exactly the same numbers, one corrected line per number, nothing else:\n") +
           batch.map((c, i) => `${off + i + 1}. ${cueText(c, off + i)}`).join("\n");
         const out = kind === "google"
-          ? await googleTranslate(batch.map((c, i) => `${off + i + 1}. ${cueText(c, off + i)}`).join("\n"), lang)
+          ? await googleTranslate(batch.map((c, i) => `${off + i + 1}. ${cueText(c, off + i)}`).join("\n"), langCode)
           : await aiCall(system, user);
         let got = 0;
         for (const line of out.split("\n")) {
@@ -1212,12 +1222,12 @@ async function runAi(kind) {
       const chunks = plain.match(/[\s\S]{1,3500}(?=\s|$)/g) || [plain];
       for (let i = 0; i < chunks.length; i++) {
         status(`${label}… part ${i + 1} of ${chunks.length}`);
-        pendingPlain += (pendingPlain ? "\n\n" : "") + (kind === "google" ? await googleTranslate(chunks[i], lang) : await aiCall(system, chunks[i]));
+        pendingPlain += (pendingPlain ? "\n\n" : "") + (kind === "google" ? await googleTranslate(chunks[i], langCode) : await aiCall(system, chunks[i]));
       }
     }
     pendingKind = kind;
-    const box = $("corrected"); box.hidden = false; box.textContent = pendingPlain;
-    $("ai").open = true; $("replace").disabled = false;
+    const box = $("corrected"); box.textContent = pendingPlain; updateCounts();
+    $("replace").disabled = false;
     $("translated-srt").disabled = !(isTranslate && pendingCues);
     $("translated-txt").disabled = !isTranslate;
     status(isTranslate
@@ -1230,7 +1240,7 @@ $("aicheck").onclick = () => runAi("check");
 $("aicheck2").onclick = () => runAi("check");
 $("translate").onclick = () => runAi("translate");
 $("translatecheck").onclick = () => runAi("translate-check");
-$("googletranslate").onclick = () => runAi("google");
+$("googletranslate").onclick = () => runAi("google"); $("googletranslate2").onclick = () => runAi("google");
 $("replace").onclick = () => {
   if (pendingCues) { cueOverride = pendingCues; correctedPlain = ""; }
   else correctedPlain = pendingPlain;
@@ -1239,15 +1249,64 @@ $("replace").onclick = () => {
 };
 $("translated-srt").onclick = () => {
   if (!pendingCues) return status("Translate first, then download the translated SRT.");
-  saveFile(`transcript-${$("targetlang").value.toLowerCase()}.srt`, makeSrt(pendingCues), "text/plain;charset=utf-8");
+  saveFile(`transcript-${targetCode()}.srt`, makeSrt(pendingCues), "text/plain;charset=utf-8");
   status(`Translated SRT saved: ${pendingCues.length} cues, same timing.`);
 };
 $("translated-txt").onclick = () => {
   if (!pendingPlain) return status("Translate first, then download the translated TXT.");
-  saveFile(`transcript-${$("targetlang").value.toLowerCase()}.txt`, pendingPlain, "text/plain;charset=utf-8");
+  saveFile(`transcript-${targetCode()}.txt`, pendingPlain, "text/plain;charset=utf-8");
   status("Translated TXT saved.");
 };
 
+
+// ---- translator panels ----
+function buildTargets(){
+  const seen=new Map();
+  MODELS.forEach(M=>M.langs.forEach(l=>{const b=l.split("-")[0]; if(!seen.has(b))seen.set(b,langName(l));}));
+  const sel=$("targetlang"); sel.innerHTML=[...seen].sort((a,b)=>a[1].localeCompare(b[1])).map(([c,n])=>`<option value="${c}">${esc(n)}</option>`).join("");
+  sel.value=lsGet("tinyasr.target")||"ru"; if(!sel.value)sel.value="en";
+}
+buildTargets();
+function updateCounts(){
+  const l=transcriptText().length, r=(pendingPlain||"").length;
+  $("count-left").textContent=l; $("count-right").textContent=r;
+}
+let autoTimer=null, autoBusy=false;
+function scheduleAutoTranslate(){
+  clearTimeout(autoTimer);
+  autoTimer=setTimeout(async()=>{
+    const t=transcriptText(); updateCounts();
+    if(!t||autoBusy||recording)return;
+    const src=auto()?lastLang():base(theLang());
+    if(src===targetCode()){pendingPlain=t;pendingCues=null;$("corrected").textContent=t;updateCounts();return;}
+    autoBusy=true; try{await runAi("google");}finally{autoBusy=false;updateCounts();}
+  },700);
+}
+$("targetlang").addEventListener("change",()=>{lsSet("tinyasr.target",targetCode());scheduleAutoTranslate();});
+$("copy-right").onclick=async()=>{if(!pendingPlain)return status("Nothing to copy yet.");try{await navigator.clipboard.writeText(pendingPlain);status("Translation copied.");}catch{status("Copy was blocked by the browser.");}};
+let editTimer=null;
+$("out").addEventListener("focus",()=>{if(!transcriptText())$("out").innerHTML="";});
+$("out").addEventListener("blur",()=>{if(!transcriptText())show();});
+$("out").addEventListener("input",()=>{
+  if(recording)return;
+  clearTimeout(editTimer);
+  editTimer=setTimeout(()=>{
+    const t=$("out").innerText.replace(/Record, upload, or type text here\./,"").trim();
+    correctedPlain=t; cueOverride=null; updateCounts(); scheduleAutoTranslate();
+  },500);
+});
+$("swap").onclick=()=>{
+  const src=auto()?lastLang():base(theLang()), tgt=targetCode();
+  const mi=MODEL_OF[tgt];
+  if(mi===undefined)return status("No speech model for "+langName(tgt)+" yet.");
+  const right=pendingPlain;
+  pickLang(mi,code(MODELS[mi].file,tgt));
+  $("targetlang").value=src; lsSet("tinyasr.target",src);
+  if(right){correctedPlain=right;cueOverride=null;$("out").textContent=right;pendingPlain="";$("corrected").innerHTML='<span class="empty">Translation appears here.</span>';}
+  updateCounts(); scheduleAutoTranslate();
+};
+const _show=show; show=function(){_show();updateCounts();};
+updateCounts();
 boot().catch(err => status("Failed to start: " + esc(err.message)));
 </script>
 </body>
