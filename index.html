@@ -89,7 +89,10 @@ button:focus-visible,label.file:focus-within{outline:2px solid #000;outline-offs
 #aicheck{min-height:64px;border:1px solid #000;background:#fff;color:#000;font-size:16px;font-weight:600;cursor:pointer}
 .count{margin-left:auto;color:#777;font-size:13px;font-variant-numeric:tabular-nums}
 #mic{min-width:0;min-height:64px}
-label.file{min-width:0}
+label.file{min-width:0;gap:9px;padding:0 10px;text-align:center;line-height:1.15}
+label.file svg{width:27px;height:27px;flex:none}
+label.file .upload-label{font-size:16px}
+@media(max-width:760px){label.file{gap:7px;padding:0 6px}label.file svg{width:23px;height:23px}label.file .upload-label{font-size:14px}}
 #langsearch{display:none;position:absolute;top:52px;left:0;right:0;z-index:5;border:0;border-bottom:1px solid #000;min-height:48px}
 #langsearch.open{display:block}
 .actions{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:8px}
@@ -111,10 +114,10 @@ label.file{min-width:0}
         <button class="chip" data-lang="en" data-model="0" disabled>English</button>
         <button class="chip" data-lang="de" data-model="7" disabled>Deutsch</button>
       </div>
-      <div id="out" contenteditable="true" spellcheck="false" aria-label="Transcript text"><span class="empty">Record, upload, or type text here.</span></div>
+      <div id="out" contenteditable="true" spellcheck="false" aria-label="Transcript text"><span class="empty">Record, type, or drop an audio / video file here.</span></div>
       <div class="pfoot">
         <button id="mic" disabled>Record</button>
-        <label class="file off" id="filebtn">Upload<input type="file" id="file" accept="audio/*,video/*" disabled></label>
+        <label class="file off" id="filebtn" title="Upload an audio or video file" aria-label="Upload an audio or video file"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M16 2v13"/><path d="m9 9 7-7 7 7"/><path d="M4 19v9h24v-9"/><path d="m13 21 6 3-6 3z" fill="currentColor" stroke="none"/></svg><span class="upload-label">Upload audio / video</span><input type="file" id="file" accept="audio/*,video/*" disabled></label>
         <div class="footrow"><button id="copy">Copy</button><button id="clear" disabled>Clear</button><span class="count" id="count-left">0</span></div>
       </div>
     </section>
@@ -651,7 +654,7 @@ const frozenEl = document.createElement("span"), openEl = document.createElement
 tailEl.className = "tail";
 function show() {
   const out = $("out");
-  if (!frozen.length && !openW.length && !tail.length) { out.innerHTML = '<span class="empty">Record, upload, or type text here.</span>'; return; }
+  if (!frozen.length && !openW.length && !tail.length) { out.innerHTML = '<span class="empty">Record, type, or drop an audio / video file here.</span>'; return; }
   if (!out.contains(frozenEl)) { out.innerHTML = ""; out.append(frozenEl, openEl, tailEl); }
   openEl.innerHTML = (frozen.length && openW.length && !openW[0].join ? " " : "") + spans(openW);
   tailEl.innerHTML = tail.length ? ((frozen.length || openW.length) && !tail[0].join ? " " : "") + spans(tail) : "";
@@ -1343,7 +1346,7 @@ $("out").addEventListener("input",()=>{
   if(recording)return;
   clearTimeout(editTimer);
   editTimer=setTimeout(()=>{
-    const t=$("out").innerText.replace(/Record, upload, or type text here\./,"").trim();
+    const t=$("out").innerText.replace(/Record, type, or drop an audio \/ video file here\./,"").trim();
     correctedPlain=t; cueOverride=null; updateCounts(); scheduleAutoTranslate();
   },500);
 });
