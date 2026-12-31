@@ -58,7 +58,8 @@ function saveDraft(){
 function saveDraftSoon(){clearTimeout(histTimer);histTimer=setTimeout(saveDraft,600);}
 window.__saylessSave=saveDraftSoon;
 window.__saylessNewDraft=()=>{histId=Date.now().toString(36)+Math.random().toString(36).slice(2,7);renderHistory();};
-function restoreEntry(e){
+function restoreEntry(e,force){
+  if(!force && (recording || starting || $("file").disabled)) return;
   if(!e)return; histRestoring=true;
   histId=e.id; paras=e.paras&&e.paras.length?e.paras:[[]]; paraSrc=paras.map(()=>null);
   correctedPlain=e.correctedPlain||""; cueOverride=e.cueOverride||null;
@@ -88,12 +89,12 @@ function renderHistory(){
     const rb=document.createElement("button"); rb.type="button"; rb.textContent=t("restore");
     rb.onclick=()=>restoreEntry(e);
     const db=document.createElement("button"); db.type="button"; db.textContent=t("remove");
-    db.onclick=()=>{histStore(histLoad().filter(x=>x.id!==e.id));renderHistory();};
+    db.onclick=()=>{clearTimeout(histTimer);histStore(histLoad().filter(x=>x.id!==e.id));if(e.id===histId){clearText();window.__saylessNewDraft();}renderHistory();};
     li.append(title,date,rb,db); list.appendChild(li);
   });
 }
-$("history-clear").onclick=()=>{try{localStorage.removeItem(HIST_KEY);}catch{} renderHistory(); status("History cleared.");};
+$("history-clear").onclick=()=>{clearTimeout(histTimer); clearText(); window.__saylessNewDraft(); try{localStorage.removeItem(HIST_KEY);}catch{} renderHistory(); status("History cleared.");};
 $("out").addEventListener("input",()=>setTimeout(saveDraftSoon,700));
 if(window.addEventListener)window.addEventListener("beforeunload",saveDraft);
 renderHistory();
-(function restoreLast(){const arr=histLoad(); if(arr.length&&!transcriptText())restoreEntry(arr[0]);})();
+(function restoreLast(){const arr=histLoad(); if(arr.length&&!transcriptText())restoreEntry(arr[0],true);})();
