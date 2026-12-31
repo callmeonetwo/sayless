@@ -4,7 +4,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;"
 
 // models next to the page (repository root: models/); downloaded on first use. They're stored gzip-compressed
 // (name.gz, unpacked here); a plain file of the name is used when there's no .gz. mb: the download (gzip) size
-const BASE = "https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/";
+const BASE = "repo/models/";
 // langs: what the page offers; English only in en-ru-uk (the other models still write English words said inside their speech)
 const MODELS = [
   { file: "en-ru-uk.tzf", name: "English, Russian, Ukrainian", langs: ["en", "ru", "uk"], mb: 33.4 },
@@ -205,7 +205,7 @@ $("lang").addEventListener("change", () => {
 });
 
 const threads = self.crossOriginIsolated && typeof SharedArrayBuffer === "function" ? Math.min(4, navigator.hardwareConcurrency || 1) : 1;
-const get = f => fetch("https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/web/" + f).then(r => { if (!r.ok) throw new Error(`${f}: ${r.status}`); return r.arrayBuffer(); });
+const get = f => fetch(f).then(r => { if (!r.ok) throw new Error(`${f}: ${r.status}`); return r.arrayBuffer(); });
 function engineWorker(id) {
   const src = URL.createObjectURL(new Blob([$("threads-src").textContent, $(id).textContent], { type: "text/javascript" }));
   const w = new Worker(src);
@@ -272,7 +272,7 @@ const frozenEl = document.createElement("span"), openEl = document.createElement
 tailEl.className = "tail";
 function show() {
   const out = $("out");
-  if (!frozen.length && !openW.length && !tail.length) { out.innerHTML = '<span class="empty">Record, type, or drop an audio / video file here.</span>'; return; }
+  if (!frozen.length && !openW.length && !tail.length) { out.innerHTML = '<span class="empty">'+esc(window.__saylessT?window.__saylessT('placeholder'):'Record, type, or drop an audio / video file here.')+'</span>'; return; }
   if (!out.contains(frozenEl)) { out.innerHTML = ""; out.append(frozenEl, openEl, tailEl); }
   openEl.innerHTML = (frozen.length && openW.length && !openW[0].join ? " " : "") + spans(openW);
   tailEl.innerHTML = tail.length ? ((frozen.length || openW.length) && !tail[0].join ? " " : "") + spans(tail) : "";
@@ -287,7 +287,7 @@ function newPara() { if (paras[paras.length - 1].length) { paras.push([]); paraS
 function clearText() {
   if (recording?.rec) recording.rec.cleared = true;
   paraSrc.forEach(u => u && u.startsWith("blob:") && u !== $("player").src && URL.revokeObjectURL(u));
-  paras = [[]]; paraSrc = [null]; openW = []; tail = []; cueOverride = null; correctedPlain = ""; const _c=$("corrected"); if(_c){_c.innerHTML='<span class="empty">Translation appears here.</span>';} const _r=$("replace"); if(_r)_r.disabled=true; ["translated-srt","translated-txt"].forEach(id=>{const b=$(id); if(b)b.disabled=true;}); if(typeof pendingCues!=="undefined"){pendingCues=null;pendingPlain="";pendingKind="";} renderFrozen(); show();
+  paras = [[]]; paraSrc = [null]; openW = []; tail = []; cueOverride = null; correctedPlain = ""; const _c=$("corrected"); if(_c){_c.innerHTML='<span class="empty">'+esc(window.__saylessT?window.__saylessT('translationPlaceholder'):'Translation appears here.')+'</span>';} const _r=$("replace"); if(_r)_r.disabled=true; ["translated-srt","translated-txt"].forEach(id=>{const b=$(id); if(b)b.disabled=true;}); if(typeof pendingCues!=="undefined"){pendingCues=null;pendingPlain="";pendingKind="";} renderFrozen(); show();
 }
 
 let rtfHint = "";
@@ -418,7 +418,7 @@ function micRecording() {
   if (!recTimer) { recStarted = Date.now(); recTimer = setInterval(() => { const el = m.querySelector(".rec-time"); if (el) el.textContent = recClock(); }, 250); }
   m.innerHTML = '<span class="rec-dot"></span><span>Stop</span><span class="rec-time">' + recClock() + "</span>";
 }
-function micIdle() { starting = false; clearInterval(recTimer); recTimer = null; $("mic").innerHTML = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><rect x="9" y="2" width="6" height="12" fill="currentColor" stroke="none"/><path d="M5 10v2a7 7 0 0 0 14 0v-2"/><path d="M12 19v3"/><path d="M7 22h10"/></svg><span>Record</span>'; $("mic").classList.remove("on"); }
+function micIdle() { starting = false; clearInterval(recTimer); recTimer = null; $("mic").innerHTML = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><rect x="9" y="2" width="6" height="12" fill="currentColor" stroke="none"/><path d="M5 10v2a7 7 0 0 0 14 0v-2"/><path d="M12 19v3"/><path d="M7 22h10"/></svg><span data-i18n="record">'+(window.__saylessT?window.__saylessT('record'):'Record')+'</span>'; $("mic").classList.remove("on"); }
 
 // All languages: grouped by model pack, searchable; pack downloads on first use (~30-38 MB)
 function buildLangAll(){
@@ -648,7 +648,7 @@ function wav(chunks) {
 }
 
 async function transcribeFile(f) {
-  if (!ready) return;
+  if (!ready || (!recording && $("file").disabled)) return;
   if (recording) stopMic();
   busy(true);
   try {
@@ -694,7 +694,7 @@ async function transcribeFile(f) {
 $("file").onchange = () => $("file").files[0] && transcribeFile($("file").files[0]);
 document.addEventListener("dragover", ev => ev.preventDefault());
 document.addEventListener("drop", ev => { ev.preventDefault(); ev.dataTransfer.files[0] && transcribeFile(ev.dataTransfer.files[0]); });
-$("clear").onclick = clearText;
+$("clear").onclick = () => { clearText(); if(window.__saylessNewDraft)window.__saylessNewDraft(); updateCounts(); };
 $("out").addEventListener("click", ev => {
   const w = ev.target.closest(".w.click"); if (!w) return;
   const pl = $("player"), t = +w.dataset.t;
@@ -786,7 +786,7 @@ function distributeEdited(text) {
 function syncEditedCues() { if (correctedPlain && !cueOverride) cueOverride = distributeEdited(correctedPlain); }
 function clearPending() {
   pendingCues = null; pendingPlain = ""; pendingKind = "";
-  const box = $("corrected"); if (box) box.innerHTML = '<span class="empty">Translation appears here.</span>';
+  const box = $("corrected"); if (box) box.innerHTML = '<span class="empty">'+esc(window.__saylessT?window.__saylessT('translationPlaceholder'):'Translation appears here.')+'</span>';
   const r = $("replace"); if (r) r.disabled = true;
   ["translated-srt", "translated-txt"].forEach(id => { const b = $(id); if (b) b.disabled = true; });
 }
@@ -799,12 +799,14 @@ function commitEdits() {
     cues.forEach((c, i) => {
       const t = (cueOverride[i] || "").trim(); if (!t) return;
       let toks = t.match(/\S+/g) || [];
-      if (toks.length === 1 && /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/.test(t)) toks = Array.from(t.replace(/\s+/g, ""));
-      toks.forEach((tok, j) => words.push({ text: tok,
-        start: c.start + (c.end - c.start) * j / Math.max(1, toks.length),
-        end: c.start + (c.end - c.start) * (j + 1) / Math.max(1, toks.length) }));
+      const cjk = toks.length === 1 && /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/.test(t);
+      if (cjk) toks = Array.from(t.replace(/\s+/g, ""));
+      toks.forEach((tok, j) => words.push({ text: tok, join: cjk && words.length > 0,
+        start: c.start + (c.end - c.start) * j / toks.length,
+        end: c.start + (c.end - c.start) * (j + 1) / toks.length }));
     });
-    paras = [words]; paraSrc = [words.length ? (paraSrc[0] || null) : null];
+    const src = paras.filter(p => p.length).length === 1 ? paraSrc[0] : null;
+    paras = [words]; paraSrc = [src];
   } else if (correctedPlain.trim()) {
     const toks = correctedPlain.trim().match(/\S+/g) || [];
     paras = [toks.map((tok, i) => ({ text: tok, start: i * 0.4, end: i * 0.4 + 0.35 }))]; paraSrc = [null];
@@ -833,7 +835,7 @@ const makeVttCues = (cues, texts) => "WEBVTT\n\n" +
 const currentCues = () => { syncEditedCues(); return buildCues().map((c, i) => ({ ...c, i, text: cueText(c, i) })); };
 const makeSrt = texts => makeSrtCues(currentCues(), texts);
 const makeVtt = texts => makeVttCues(currentCues(), texts);
-function showAfterDl() { const e = $("afterdl"); if (e) e.hidden = false; }
+function showAfterDl() { const n = $("donate-note"), strip = $("donate-strip"); if (n) { n.dataset.i18n = "saved"; n.textContent = window.__saylessT ? window.__saylessT("saved") : "Saved. SayLess is free — a donation keeps it that way."; } if (strip) { strip.classList.remove("sheet-in"); void strip.offsetWidth; strip.classList.add("sheet-in"); } }
 function saveFile(name, text, type) {
   showAfterDl();
   const a = document.createElement("a");
@@ -1157,6 +1159,7 @@ async function runAi(kind) {
       pendingPlain = pendingPlain.trim();
     }
     pendingKind = kind;
+    if(window.__saylessSave)window.__saylessSave();
     const box = $("corrected"); box.textContent = pendingPlain; updateCounts();
     $("replace").disabled = false;
     $("translated-srt").disabled = !(isTranslate && pendingCues);
@@ -1179,7 +1182,7 @@ $("replace").onclick = () => {
   pendingCues = null; pendingKind = "applied";  // exports must not treat it as a pending translation
   $("replace").disabled = true;
   ["translated-srt", "translated-txt"].forEach(id => { const b = $(id); if (b) b.disabled = true; });
-  $("out").textContent = transcriptText();
+  $("out").textContent = transcriptText(); if(window.__saylessSave)window.__saylessSave();
   status("Result applied. TXT, SRT and VTT now use it.");
 };
 $("translated-srt").onclick = () => {
@@ -1235,7 +1238,7 @@ $("out").addEventListener("input",()=>{
   clearTimeout(editTimer);
   editTimer=setTimeout(()=>{
     const t=$("out").innerText.replace(/Record, type, or drop an audio \/ video file here\./,"").trim();
-    correctedPlain=t; cueOverride=distributeEdited(t); updateCounts(); scheduleAutoTranslate();
+    correctedPlain=t; cueOverride=distributeEdited(t); clearPending(); updateCounts(); scheduleAutoTranslate();
   },500);
 });
 $("swap").onclick=()=>{
@@ -1245,14 +1248,15 @@ $("swap").onclick=()=>{
   const right=pendingPlain;
   pickLang(mi,code(MODELS[mi].file,tgt));
   $("targetlang").value=src; lsSet("tinyasr.target",src); syncTargetChips();
-  if(right){correctedPlain=right;cueOverride=null;$("out").textContent=right;pendingPlain="";pendingCues=null;pendingKind="";$("corrected").innerHTML='<span class="empty">Translation appears here.</span>';}
+  if(right){correctedPlain=right;cueOverride=null;$("out").textContent=right;pendingPlain="";pendingCues=null;pendingKind="";$("corrected").innerHTML='<span class="empty">'+esc(window.__saylessT?window.__saylessT('translationPlaceholder'):'Translation appears here.')+'</span>';}
   updateCounts(); scheduleAutoTranslate();
 };
-const _show=show; show=function(){_show();updateCounts();};
+const _show=show; show=function(){_show();updateCounts(); if(window.__saylessSave)window.__saylessSave();};
 updateCounts();
 document.querySelectorAll(".sharebtn").forEach(b => b.onclick = async () => {
   const data = { title: "SayLess", text: "Free speech to text and SRT subtitles in your browser. Audio never gets uploaded.", url: "https://sayless.run/" };
   try { if (navigator.share) await navigator.share(data); else { await navigator.clipboard.writeText(data.url); status("Link copied: sayless.run"); } }
   catch { /* user cancelled share */ }
 });
+
 boot().catch(err => status("Failed to start: " + esc(err.message)));

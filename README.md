@@ -1,56 +1,41 @@
 # SayLess — Say less. Get text.
 
-Free speech to text that runs entirely in your browser. Record or upload audio,
-get text and SRT/VTT subtitles. Audio never leaves your device.
+Offline speech-to-text in browser, subtitles SRT/VTT, translate, AI check. Built on tinyasr by callmeonetwo.
 
-**Live:** https://sayless.run/
+Распознавание речи в браузере через WebAssembly, аудио не покидает устройство.
+Модели: русский/английский/украинский и немецкий/французский (~32 МБ каждая, уже скачаны в repo/models/).
 
-## What it does
-
-- Speech recognition on your device (WebAssembly), no account, no upload
-- 74 languages, with automatic language detection (tinylid, 78 languages)
-- Live text while recording; files get a full-context second pass
-- Automatic punctuation, capitalization, paragraph splitting
-- Export TXT, SRT and VTT subtitles with timecodes
-- Translate subtitles with free Google Translate (no key)
-- AI check / AI translation with your own free API key
-  (Gemini, Groq, OpenRouter or DeepSeek) — the key stays in your browser
-
-## Run it yourself
-
-Any static server works, but the page needs COOP/COEP headers for
-multithreaded WebAssembly:
-
+## Запуск
+```bash
+cd ~/workspace/tinyasr-demo
+python3 serve.py
 ```
-Cross-Origin-Opener-Policy: same-origin
-Cross-Origin-Embedder-Policy: credentialless
-```
+Открыть http://127.0.0.1:8765/ в Chrome/Edge/Firefox.
+Заголовки COOP/COEP в serve.py нужны для многопоточного WASM; без них работает в один поток медленнее.
+Микрофон работает на localhost. Файл: кнопка загрузки или перетаскивание аудио/видео на страницу.
 
-`vercel.json` in this repo sets them on Vercel. The microphone needs
-HTTPS or localhost.
+## Состав
+- index.html — страница (русский UI, на базе web/index.html из репозитория, Apache-2.0)
+- *.wasm — готовые сборки tinyasr из репозитория
+- repo/models/*.gz — модели en-ru-uk, fr-de, silero_vad, tinypar, tinylid
+- repo/web/ — исходное демо автора
 
-Note: recognition models (30–38 MB per language pack) and the WASM engine
-are loaded from the upstream tinyasr project on first use and cached by
-the browser. They are not stored in this repository.
+Не опубликовано публично.
 
-## Credit
+## Portfolio version (2026-12-29)
+English UI, title "SayLess — Say less. Get text.", feature chips, Try sample (sample.mp3), Copy transcript, Download .txt, model picker Russian/English/Ukrainian + German/French with language auto-detect. Cover: ~/workspace/profile-images/portfolio/tinyasr.jpg
 
-Built by [callmeonetwo](https://github.com/callmeonetwo) on
-[tinyasr](https://github.com/dkaraush/tinyasr) by dkaraush,
-licensed under the Apache License 2.0. Voice activity detection uses
-[Silero VAD](https://github.com/snakers4/silero-vad) (MIT).
+## Product version (2026-12-29)
+Live: https://sayless.run/ (Vercel project tinyasr-demo, deploy/ folder).
+Minimal sharp black/white UI, how-it-works, FAQ, privacy banner, footer callmeonetwo.
+Exports: TXT, SRT, VTT from word timestamps.
+AI settings: user adds own API key (localStorage only), no model field — model is hardcoded per provider:
+Google Gemini (gemini-flash-latest), Groq (openai/gpt-oss-20b), OpenRouter (openrouter/free),
+DeepSeek (deepseek-chat; trial credit, may later ask small balance). Save / test key button.
+Per-provider step-by-step key instructions on page.
+Actions: Translate — Google free (unofficial translate.googleapis.com gtx endpoint, no key, may rate-limit),
+AI translate, Translate + check (one click), AI check after translating. Russian/English/German/Ukrainian,
+preserving cue numbering/timing; download translated SRT/TXT or apply result.
 
-## License
-
-Apache License 2.0 — see [LICENSE](LICENSE) and [NOTICE](NOTICE) for
-attribution and the changes made from tinyasr's web demo.
-
-## Support
-
-SayLess is free. Donations welcome:
-
-- Buy Me a Coffee: https://buymeacoffee.com/callmeonetwo
-- Boosty: https://boosty.to/callmeonetwo
-- Crypto: https://nowpayments.io/donation/callmeonetwo
-
-Feedback: Telegram [@callmeonetwo](https://t.me/callmeonetwo)
+## Rename (2026-12-29)
+Product renamed to SayLess everywhere on page (title, header, tagline, footer). Credit kept: Built on tinyasr by callmeonetwo. Cover updated to SayLess (tinyasr.jpg / sayless.jpg). Vercel project/URL unchanged: sayless.run.
