@@ -87,6 +87,7 @@ button:focus-visible,label.file:focus-within{outline:2px solid #000;outline-offs
 .pfoot .footrow button:active{background:#000;color:#fff}
 #googletranslate{min-height:64px;border:1px solid #000;background:#000;color:#fff;font-size:16px;font-weight:700;cursor:pointer}
 #aicheck{min-height:64px;border:1px solid #000;background:#fff;color:#000;font-size:16px;font-weight:600;cursor:pointer}
+.topicrow{grid-column:1/-1;display:grid;gap:6px}.topicrow label{font-size:13px;font-weight:700}.topicrow input{width:100%;min-height:46px;padding:0 10px;border:1px solid #000;font-size:15px;background:#fff;color:#000}.topicrow input:focus-visible{outline:2px solid #000;outline-offset:2px}
 .autot{margin-left:auto;font-size:13px;color:#555;display:inline-flex;gap:6px;align-items:center;cursor:pointer}.autot input{width:18px;height:18px;accent-color:#000}.count{margin-left:8px;color:#777;font-size:13px;font-variant-numeric:tabular-nums}
 #mic{min-width:0;min-height:64px}
 label.file{min-width:0;gap:9px;padding:0 10px;text-align:center;line-height:1.15}
@@ -212,6 +213,7 @@ details#ai summary{transition:padding-left .2s}details#ai summary:hover{padding-
       </div>
       <div id="corrected"><span class="empty" data-i18n="translationPlaceholder">Translation appears here.</span></div>
       <div class="pfoot">
+        <div class="topicrow"><label for="aitopic" data-i18n="aiTopic">AI topic / keywords (optional)</label><input id="aitopic" type="text" maxlength="300" autocomplete="off" data-i18n-ph="aiTopicPlaceholder" placeholder="e.g. Human Design lectures, biology, literature"></div>
         <button id="googletranslate"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M3 7h14"/><path d="m13 3 4 4-4 4"/><path d="M21 17H7"/><path d="m11 13-4 4 4 4"/></svg><span data-i18n="translate">Translate</span></button>
         <button id="aicheck"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M7 2l1.6 4.4L13 8l-4.4 1.6L7 14l-1.6-4.4L1 8l4.4-1.6z" fill="currentColor" stroke="none"/><path d="m9 17 4 4L22 12" stroke-width="2.6"/></svg><span data-i18n="aiCheck">AI check</span></button>
         <div class="footrow"><button id="copy-right"><svg class="ic ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><rect x="8" y="8" width="13" height="13"/><path d="M16 8V3H3v13h5"/></svg><span data-i18n="copy">Copy</span></button><label class="autot" title="Automatically send transcript text to Google Translate"><input type="checkbox" id="autotranslate"> <span data-i18n="autoGoogle">Auto-translate with Google</span></label><span class="count" id="count-right">0</span></div>
